@@ -3,7 +3,7 @@ const session = require('express-session');
 const mongoose = require('mongoose');
 const path = require('path');
 const bcrypt = require('bcrypt');
-//const User = require = require('./models/User');
+const User = require('./models/User');
 
 
 const app = express();
@@ -44,7 +44,7 @@ app.get('/landingpage', ensureAuthenticated, (req, res) => res.sendFile(path.joi
 
 //Signup route
 app.post('/signup', async (req,res) =>{
-    const {username, email, password, age, location} = req.body;
+    const {username, password, email, age, location} = req.body;
     if (!username || username.trim().length <3){
         return res.status(400).send('Username must be at least 3 characters long');
     }
@@ -61,7 +61,7 @@ app.post('/signup', async (req,res) =>{
         const hashed = await bcrypt.hash(password, 10 );
         const newUser = await User.create({ username: username.trim(), password: hashed, email, age, location,});
         req.session.user = { _id: newUser._id.toString(), username: newUser.username};
-        res.redirect('homepage');
+        res.redirect('homepage.html');
     } catch (err) {
       console.error('Signup error:', err);
       res.status(500).send('Server error during sign up.');
@@ -78,7 +78,7 @@ app.post('/login', async(req,res) =>{
             return res.status(401).send('Invalid credentials');
     }
     req.session.user = {_id: user._id.toString(), username: user.username };
-    res.redirect('/homepage');
+    res.redirect('/homepage.html');
     } catch (err){
       console.error('Login error', err)
       res.status(500).send('Server error during login.');
