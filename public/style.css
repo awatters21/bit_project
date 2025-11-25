@@ -402,23 +402,25 @@ font-weight: 600;
 font-size: 1rem;
 font-weight: 300;
 margin-bottom: 25px;
+color: white;
 }
 
 .tm-section-subtitle-2 { font-size: 1.8rem; }
 
 .tm-btn-white-bordered {
 display: inline-block;
-padding: 10px 25px;
-border: 2px solid white;
-background: transparent;
-text-transform: uppercase;
-color:white
+padding: 15px 35px;
+border: 2px solid #83E3BE;
+background: #83E3BE;
+color:black;
+border-radius: 12px;
+font-size: 20px
 }
 
 .tm-btn-white-bordered:hover,
 .tm-btn-white-bordered:focus {
-color: #ee5057;
-background: white;
+color: #black;
+background: #68B195;
 }
 
 .slick-dots { bottom: -35px; }
@@ -528,7 +530,8 @@ width: 40%;
 height: 50%;
 z-index: 1;
 border-radius: 10%;
-background-color: rgba(0,0,0,0.7);
+background-color: rgba(217,217,217,0.1);
+backdrop-filter: blur(50px);
 }
 
 .tm-bg-video {
