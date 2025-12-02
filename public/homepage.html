@@ -43,32 +43,118 @@
 
 <!-- About Section -->
 <section id="about" class="tm-section tm-bg-white tm-section-pad">
-    <div class="container text-center">
-        <h2 class="tm-section-title-2 tm-color-primary">About Us</h2>
-        <p class="tm-font-light">At Level Fitness, we help you reach your health goals with personalized training, progress tracking, and nutrition plans.</p>
-    </div>
+        <h2 class="tm-section-title-2 tm-color-primary">Search Bar</h2>
+        <p class="tm-font-normal">Search with ease for local activities near you or across the country at the click of a button!</p>
 </section>
+    <div class="search-container">
+
+        <div class="search-row">
+            <div class="search-input small-input">
+                <span class="icon"> Search </span>
+                <input type="text" placeholder="Search walks,activities...">
+            </div>
+
+        </div>
+        <!-- Location Search -->
+        <div class="location-input small-input">
+                <span class="icon">Location</span>
+                <input type="text" placeholder="Location" />
+            </div>
+
+        <div class="filter-top">
+            <button class="filter-btn" id="filterToggle">Filters</button>
+        </div>
+        <!-- Filter Box -->
+        <div class="filter-box" id="filterBox">
+            <div class="filter-section">
+                <h4>Category</h4>
+                <div class="pill-container">
+                    <button class="pill">All</button>
+                    <button class="pill">Nature & trails</button>
+                    <button class="pill">Indoor</button>
+                    <button class="pill">Adventure</button>
+                    <button class="pill">Family Friendly</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4>Difficulty</h4>
+                <div class="pill-container">
+                    <button class="pill">All</button>
+                    <button class="pill">Easy</button>
+                    <button class="pill">Medium</button>
+                    <button class="pill">Challenging</button>
+                </div>
+            </div>
+        </div>
+            <a class="tm-btn-white-bordered">Explore</a>
+
+    </div>
+
+
+    <script>
+        const toggle = document.getElementById("filterToggle");
+        const filterBox = document.getElementById("filterBox");
+
+        toggle.addEventListener("click", () => {
+            filterBox.classList.toggle("open");
+        });
+
+        document.querySelectorAll(".pill").forEach((pill) => {
+            pill.addEventListener("click", () => {
+                pill.classList.toggle("active");
+            });
+        });
+    </script>
+
+
 <!-- Services Section -->
 <section id="services" class="tm-section tm-bg-gray tm-section-pad">
     <div class="container text-center">
         <h2 class="tm-section-title-2 tm-color-primary">Our Services</h2>
         <div class="tm-flex-align-center" style="display:flex;flex-wrap:wrap;justify-content:center;gap:20px;">
-            <div class="tm-article tm-bg-white-shadow" style="max-width:300px;">
-                <h3 class="tm-article-title-1">Workout Tracking</h3>
-                <p>Log your workouts, set goals, and monitor progress effortlessly.</p>
+            <div class="tm-article  tm-bg-white-shadow " style="max-width:300px;">
+                <div class="card-top">
+                    <img src="img/homepage_background.jpg" alt="Nature and Trails" style="max-width:300px;">
+                </div>
+                <hr class = "card-divider">
+
+                <div class ="card-bottom">
+                    <h3 class="tm-article-title-1">Workout Tracking</h3>
+                    <p>Log your workouts, set goals, and monitor progress effortlessly.</p>
+                    <a class="tm-btn-white-bordered">Explore</a>
+                </div>
+
+            </div>
+            <div class="tm-article  tm-bg-white-shadow " style="max-width:300px;">
+                <div class="card-top">
+                    <img src="img/card_img_indoor_recreation.jpg" alt="Indoor Recreation" style="max-width:300px;">
+                </div>
+                <hr class = "card-divider">
+
+                <div class ="card-bottom">
+                    <h3 class="tm-article-title-1">Workout Tracking</h3>
+                    <p>Log your workouts, set goals, and monitor progress effortlessly.</p>
+                    <a class="tm-btn-white-bordered">Explore</a>
+                </div>
             </div>
             <div class="tm-article tm-bg-white-shadow" style="max-width:300px;">
-                <h3 class="tm-article-title-1">Calorie Calculator</h3>
-                <p>Track your calorie intake and make informed diet choices.</p>
-            </div>
-            <div class="tm-article tm-bg-white-shadow" style="max-width:300px;">
-                <h3 class="tm-article-title-1">Step Tracking</h3>
-                <p>Stay active daily with real-time step tracking and activity reminders.</p>
+                    <div class="card-top">
+                        <img src="img/card_img_family_fun.jpg" alt="Nature and Trails" style="max-width:300px;">
+                    </div>
+                    <hr class = "card-divider">
+
+                    <div class ="card-bottom">
+                        <h3 class="tm-article-title-1">Workout Tracking</h3>
+                        <p>Log your workouts, set goals, and monitor progress effortlessly.</p>
+                        <a class="tm-btn-white-bordered">Explore</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
-
+<br>
 <!-- Contact Section -->
 <section id="contact" class="tm-section tm-bg-dark-blue tm-section-pad">
     <div class="container text-center tm-color-white">
