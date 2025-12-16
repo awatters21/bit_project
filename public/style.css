@@ -893,3 +893,78 @@ border-radius: 12px;
 .search-btn:hover {
     background: #1f8b5a;
 }
+
+.footer {
+background-color: #ffffff;
+padding: 60px 80px 20px;
+font-family: Arial, sans-serif;
+color: #333;
+}
+
+.footer-container {
+display: flex;
+gap: 60px;
+max-width: 1200px;
+margin: 0 auto;
+justify-content: space-between;
+align-items: flex-start;
+flex-wrap: wrap;
+}
+.footer-brand{
+flex: 1.5;
+min-width: 250px;
+}
+
+.footer-brand p {
+max-width: 260px;
+font-size: 14px;
+line-height: 1.6;
+color: #555;
+}
+
+.footer-column {
+flex: 1;
+min-width: 160px;
+}
+.footer-column h4 {
+font-size: 16px;
+margin-bottom: 15px;
+font-weight: bold;
+}
+
+.footer-column ul {
+list-style: none;
+padding: 0;
+}
+
+.footer-column  li {
+margin-bottom: 10px;
+}
+
+.footer-column a {
+text-decoration: none;
+font-size: 14px
+color: #0a8f5c;
+}
+
+.footer-column a:hover {
+text-decoration: underline;
+}
+
+.contact-info li {
+color: #0a8f5c;
+font-weight; 500;
+}
+
+.footer-bottom {
+border-top: 1px solid #e0e0e0;
+margin-top: 40px;
+padding-top: 20px;
+text-align: center;
+font-size:13px;
+color: #666;
+}
+
+.footer-bottom p {
+font-size: 13px;
+color: #666;}
