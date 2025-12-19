@@ -37,7 +37,7 @@
         <div class="tm-section-pad">
             <h1 class="tm-section-title">exploreNI</h1>
             <p class="tm-section-subtitle">Create adventure alongside friends <br> and family with ease</p>
-            <a href="signup.html" class="tm-btn-white-bordered">Explore -> </a>
+            <a class="tm-btn-white-bordered">Explore -> </a>
         </div>
 </section>
 
@@ -51,14 +51,14 @@
         <div class="search-row">
             <div class="search-input small-input">
                 <span class="icon"> Search </span>
-                <input type="text" placeholder="Search walks,activities...">
+                <input type="text" id="searchInput" placeholder="Search walks,activities...">
             </div>
 
         </div>
         <!-- Location Search -->
         <div class="location-input small-input">
                 <span class="icon">Location</span>
-                <input type="text" placeholder="Location" />
+                <input type="text" id="locationInput" placeholder="Location" />
             </div>
 
         <div class="filter-top">
@@ -69,25 +69,27 @@
             <div class="filter-section">
                 <h4>Category</h4>
                 <div class="pill-container">
-                    <button class="pill">All</button>
-                    <button class="pill">Nature & trails</button>
-                    <button class="pill">Indoor</button>
-                    <button class="pill">Adventure</button>
-                    <button class="pill">Family Friendly</button>
+                    <button class="pill" data-category="all">All</button>
+                    <button class="pill" data-category="nature">Nature & trails</button>
+                    <button class="pill" data-category="indoor">Indoor</button>
+                    <button class="pill" data-category="adventure">Adventure</button>
+                    <button class="pill" data-category="family">Family Friendly</button>
                 </div>
             </div>
 
             <div class="filter-section">
                 <h4>Difficulty</h4>
                 <div class="pill-container">
-                    <button class="pill">All</button>
-                    <button class="pill">Easy</button>
-                    <button class="pill">Medium</button>
-                    <button class="pill">Challenging</button>
+                    <button class="pill" >All</button>
+                    <button class="pill" data-difficulty="easy">Easy</button>
+                    <button class="pill" data-difficulty="medium">Medium</button>
+                    <button class="pill" data-difficulty="hard">Challenging</button>
                 </div>
             </div>
         </div>
-            <a class="tm-btn-white-bordered">Explore</a>
+            <a class="tm-btn-white-bordered" id="searchBtn">Explore</a>
+
+        <script src="js/search.js"></script>
 
     </div>
 

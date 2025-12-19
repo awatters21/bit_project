@@ -84,6 +84,33 @@ app.post('/login', async(req,res) =>{
       res.status(500).send('Server error during login.');
     }
 });
+// Used to get and display cards
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use("/api/places", require("./routes/places"));
+
+const Place = require('./models/Place');
+
+app.get('/api/places', async (req, res) => {
+    try {
+        const { location } = req.query;
+
+        let query = {};
+
+        if (location) {
+            query.location = { $regex: location, $options: 'i' };
+        }
+
+        const places = await Place.find(query);
+        res.json(places);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+
 const PORT= 3000;
 app.listen(PORT, () => {console.log( ' server running at http://localhost:3000');
 });
