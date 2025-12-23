@@ -14,8 +14,8 @@ app.use(express.urlencoded({extended: true }));
 app.use(session({secret: 'secret', resave: false, saveUninitialized: true}));
 
 app.use(express.static('public'));
-//app.get('/test', (req,res) => res.send('Server is working!'));
-//connect to db
+
+
 mongoose.connect('mongodb://127.0.0.1:27017/bit_project',{
    useNewUrlParser: true,
    useUnifiedTopology: true,
