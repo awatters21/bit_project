@@ -1123,3 +1123,204 @@ color: #666;}
     border: none;
     font-size: 16px;
 }
+
+
+/* PROFILE PAGE  */
+
+.profile-header {
+    background: #0b8f5a;
+    color: white;
+    padding: 40px;
+}
+
+.back-link {
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.profile-info {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.avatar img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #eaeaea;
+}
+
+.details h1 {
+    font-size: 32px;
+}
+
+.details p {
+    margin-top: 6px;
+    opacity: 0.9;
+}
+
+.profile-actions {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn {
+    padding: 10px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    text-align: center;
+}
+
+.edit {
+    background: #1aa36f;
+    color: white;
+}
+
+.logout {
+    background: transparent;
+    border: 1px solid white;
+    color: white;
+}
+
+/* STATS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 30px 40px;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.stat-card h2 {
+    font-size: 28px;
+}
+
+.blue { border-left: 6px solid #3b82f6; }
+.red { border-left: 6px solid #ef4444; }
+.yellow { border-left: 6px solid #facc15; }
+.green { border-left: 6px solid #22c55e; }
+
+/* TABS */
+.tabs {
+    display: flex;
+    gap: 30px;
+    padding: 0 40px;
+    border-bottom: 1px solid #ddd;
+}
+
+.tabs button {
+    background: none;
+    border: none;
+    padding: 15px 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tabs .active {
+    border-bottom: 3px solid #0b8f5a;
+}
+
+/* VISITED */
+.visited {
+    padding: 30px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.visited-card {
+    background: white;
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.visited-card img {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.visited-info {
+    margin-left: 20px;
+}
+
+.visited-badge {
+    margin-left: auto;
+    background: #6ee7b7;
+    color: #065f46;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+/* Modal styling */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    position: relative;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: black;
+}
+
+#editProfileForm label {
+    display: block;
+    margin-top: 10px;
+    color: black;
+    font-size: 12px;
+}
+
+#editProfileForm input {
+    width: 100%;
+    padding: 5px;
+    margin-top: 5px;
+}
+
+#editProfileForm button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
