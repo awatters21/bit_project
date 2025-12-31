@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profile | ExploreNI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar tm-top-bar">
+    <a href="/home">
+        <img src="/img/ExploreNI_logo.png" width="150">
+    </a>
+    <ul class="navbar-nav">
+        <li><a href="/homepage.html">Home</a></li>
+        <li><a href="/map">Map</a></li>
+        <li><a href="/saved">Saved ♡</a></li>
+        <li><a href="/explore">Explore</a></li>
+    </ul>
+</nav>
+
+<section class="profile-header">
+    <a href="homepage.html" class="back-link">← Back to home</a>
+
+    <div class="profile-info">
+        <div class="avatar">
+            <img id="avatar" src="/img/default-avatar.png">
+        </div>
+
+        <div class="details">
+            <h1 id="name"></h1>
+            <p id="location"></p>
+            <p id="bio"></p>
+            <p id="member"></p>
+        </div>
+
+        <div class="profile-actions">
+            <button id="editProfileBtn" class="btn edit">✏️ Edit profile</button>
+            <a href="landingpage.html" class="btn logout">Sign out →</a>
+        </div>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="stat-card blue"><h2 id="completed"></h2><p>Activities completed</p></div>
+    <div class="stat-card red"><h2 id="saved"></h2><p>Saved activities</p></div>
+    <div class="stat-card yellow"><h2 id="reviews"></h2><p>Reviews written</p></div>
+    <div class="stat-card green"><h2 id="points"></h2><p>exploreNI points</p></div>
+</section>
+
+<section class="tabs">
+    <button class="active">Recently Viewed</button>
+    <button>My Reviews</button>
+    <button>Achievements</button>
+    <button>Settings</button>
+</section>
+
+<section class="visited" id="visited-list"></section>
+
+<!-- Edit Profile Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Edit Profile</h2>
+        <form id="editProfileForm">
+            <label>Username:
+                <input type="text" name="username" id="username" required>
+            </label>
+            <label>Full name:
+                <input type="text" name="fullname" id="fullname" required>
+            </label>
+            <label>Email:
+                <input type="email" name="email" id="email" required>
+            </label>
+            <label>Age:
+                <input type="number" name="age" id="age" required>
+            </label>
+            <label>Location:
+                <input type="text" name="location" id="locationInput">
+            </label>
+            <label>Bio:
+                <input type="text" name="bio" id="bioInput">
+            </label>
+            <button type="submit">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<script src="/js/profile.js"></script>
+<script>
+    // Modal JS
+    const modal = document.getElementById('editModal');
+    const btn = document.getElementById('editProfileBtn');
+    const span = document.querySelector('.close');
+    const form = document.getElementById('editProfileForm');
+
+    let currentUser = {};
+
+    // Fetch user info on page load
+    async function loadUser() {
+        const res = await fetch('/api/me');
+        if (res.ok) {
+            currentUser = await res.json();
+            displayProfile(currentUser);
+        }
+    }
+
+function displayProfile(user) {
+    // Profile header
+    document.getElementById('name').textContent = user.fullname || user.username || '—';
+    document.getElementById('location').textContent = user.location || '—';
+    document.getElementById('bio').textContent = user.bio || '—';
+    document.getElementById('member').textContent =
+        user.memberSince ? `Member since ${new Date(user.memberSince).toLocaleDateString()}` : '—';
+
+    const ageDisplay = document.getElementById('ageDisplay');
+    if (ageDisplay) ageDisplay.textContent = user.age || '—';
+
+    const emailDisplay = document.getElementById('emailDisplay');
+    if (emailDisplay) emailDisplay.textContent = user.email || '—';
+}
+
+
+    // ✅ Point 3: Open modal and pre-fill fields
+    btn.onclick = () => {
+        document.getElementById('username').value = currentUser.username || '';
+        document.getElementById('fullname').value = currentUser.fullname || '';
+        document.getElementById('email').value = currentUser.email || '';
+        document.getElementById('age').value = currentUser.age || '';
+        document.getElementById('locationInput').value = currentUser.location || '';
+        document.getElementById('bioInput').value = currentUser.bio || '';
+        modal.style.display = 'block';
+    }
+
+    // Close modal
+    span.onclick = () => modal.style.display = 'none';
+    window.onclick = e => { if (e.target == modal) modal.style.display = 'none'; }
+
+    // ✅ Point 4: Handle form submission
+    form.onsubmit = async e => {
+        e.preventDefault();
+        const updatedData = {
+            username: form.username.value,
+            fullname: form.fullname.value,
+            email: form.email.value,
+            age: form.age.value,
+            location: form.location.value,
+            bio: form.bio.value
+        };
+
+        const res = await fetch('/api/update-profile', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedData)
+        });
+
+        if (res.ok) {
+            currentUser = await res.json();
+            displayProfile(currentUser);
+            modal.style.display = 'none';
+            alert('Profile updated successfully!');
+        } else {
+            const error = await res.text();
+            alert('Error updating profile: ' + error);
+        }
+    }
+
+    loadUser();
+</script>
+
+
+</body>
+</html>
