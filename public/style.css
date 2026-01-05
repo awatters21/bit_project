@@ -1178,7 +1178,8 @@ color: #666;}
 }
 
 .edit {
-    background: #1aa36f;
+    background: transparent;
+    border: 1px solid white;
     color: white;
 }
 
@@ -1205,6 +1206,7 @@ color: #666;}
 
 .stat-card h2 {
     font-size: 28px;
+    color: white;
 }
 
 .blue { border-left: 6px solid #3b82f6; }
@@ -1281,17 +1283,18 @@ color: #666;}
 }
 
 .modal-content {
-    background-color: #fefefe;
+    background-color: #01633C;
     margin: 10% auto;
     padding: 20px;
     border-radius: 10px;
     width: 400px;
     box-shadow: 0 5px 15px rgba(0,0,0,0.3);
     position: relative;
+    font-color: white;
 }
 
 .close {
-    color: #aaa;
+    color: white;
     float: right;
     font-size: 28px;
     font-weight: bold;
@@ -1308,7 +1311,7 @@ color: #666;}
 #editProfileForm label {
     display: block;
     margin-top: 10px;
-    color: black;
+    color: white;
     font-size: 12px;
 }
 
@@ -1320,7 +1323,5 @@ color: #666;}
 
 #editProfileForm button {
     margin-top: 15px;
-    padding: 10px 20px;
     cursor: pointer;
 }
-
