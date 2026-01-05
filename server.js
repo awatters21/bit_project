@@ -3,117 +3,179 @@ const session = require('express-session');
 const mongoose = require('mongoose');
 const path = require('path');
 const bcrypt = require('bcrypt');
+
 const User = require('./models/User');
 const Place = require('./models/Place');
 
 const app = express();
 
-// Middleware
+/* ================= Middleware ================= */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(session({ secret: 'secret', resave: false, saveUninitialized: true }));
+
+app.use(
+  session({
+    secret: 'secret',
+    resave: false,
+    saveUninitialized: false
+  })
+);
+
 app.use(express.static('public'));
 
-// DB Connection
-mongoose.connect('mongodb://127.0.0.1:27017/bit_project', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log('Connected to MongoDB!'))
-.catch(err => console.error('MongoDB connection error:', err));
+/* ================= DB ================= */
+mongoose
+  .connect('mongodb://127.0.0.1:27017/bit_project', {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+  })
+  .then(() => console.log('Connected to MongoDB'))
+  .catch(err => console.error(err));
 
-// Authentication middleware
+/* ================= Auth Middleware ================= */
 function ensureAuthenticated(req, res, next) {
-  if (!req.session.user) return res.redirect('/landingpage.html');
+  if (!req.session.userId) {
+    return res.redirect('/landingpage.html');
+  }
   next();
 }
 
-// Routes
-app.get('/', (req, res) => res.redirect('/landingpage.html'));
-app.get('/landingpage', ensureAuthenticated, (req, res) =>
-  res.sendFile(path.join(__dirname, 'public', 'landingpage.html'))
-);
+/* ================= Routes ================= */
+app.get('/', (req, res) => {
+  res.redirect('/landingpage.html');
+});
 
-// Signup
+/* ================= Signup ================= */
 app.post('/signup', async (req, res) => {
   const { username, password, email, age, location } = req.body;
-  if (!username || username.trim().length < 3) return res.status(400).send('Username must be at least 3 characters.');
 
-  const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-  if (!passwordPattern.test(password)) return res.status(400).send('Password must be strong!');
-  if (age < 16) return res.status(400).send('You must be older than 16.');
+  if (!username || username.trim().length < 3) {
+    return res.status(400).send('Username must be at least 3 characters');
+  }
+
+  if (age < 16) {
+    return res.status(400).send('You must be older than 16');
+  }
+
+  const passwordPattern =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+
+  if (!passwordPattern.test(password)) {
+    return res.status(400).send('Password must be strong');
+  }
 
   try {
-    const exists = await User.findOne({ username: username.trim() });
-    if (exists) return res.status(400).send('Username already taken');
+    const existing = await User.findOne({ username: username.trim() });
+    if (existing) return res.status(400).send('Username already taken');
 
-    const hashed = await bcrypt.hash(password, 10);
-    const newUser = await User.create({ username: username.trim(), password: hashed, email, age, location });
-    req.session.user = { _id: newUser._id.toString(), username: newUser.username, email, age, location };
-    res.redirect('homepage.html');
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await User.create({
+      username: username.trim(),
+      password: hashedPassword,
+      email,
+      age,
+      location
+    });
+
+    req.session.userId = user._id;
+    res.redirect('/homepage.html');
   } catch (err) {
-    console.error('Signup error:', err);
-    res.status(500).send('Server error during sign up.');
+    console.error(err);
+    res.status(500).send('Signup failed');
   }
 });
 
-// Login
+/* ================= Login ================= */
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
-  if (!username || !password) return res.status(400).send('Both fields required.');
 
   try {
     const user = await User.findOne({ username: username.trim() });
-    if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).send('Invalid credentials');
+    if (!user) return res.status(401).send('Invalid credentials');
 
-    req.session.user = { _id: user._id.toString(), username: user.username, email: user.email, age: user.age, location: user.location };
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) return res.status(401).send('Invalid credentials');
+
+    req.session.userId = user._id;
     res.redirect('/homepage.html');
   } catch (err) {
-    console.error('Login error:', err);
-    res.status(500).send('Server error during login.');
+    console.error(err);
+    res.status(500).send('Login failed');
   }
 });
 
-// Get current user
-app.get('/api/me', (req, res) => {
-  if (!req.session.user) return res.status(401).json({ message: 'Not logged in' });
-  res.json(req.session.user);
+/* ================= Logout ================= */
+app.get('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.redirect('/landingpage.html');
+  });
 });
 
-app.put('/api/update-profile', async (req, res) => {
-    if (!req.session.user) return res.status(401).send('Not logged in');
-
-    const { username, fullname, email, age, location, bio } = req.body;
-
+/* ================= API: Get Logged-in User ================= */
+app.get('/api/me', async (req, res) => {
     try {
-        const updatedUser = await User.findByIdAndUpdate(
-            req.session.user._id,
-            { username, fullname, email, age, location, bio },
-            { new: true }
-        );
+        const userId = req.session.userId;
+        if (!userId) return res.status(401).json({ error: 'Not logged in' });
 
-        if (!updatedUser) return res.status(404).send('User not found');
+        const user = await User.findById(userId).select('-password').lean();
+        if (!user) return res.status(404).json({ error: 'User not found' });
 
-        req.session.user = {
-            _id: updatedUser._id.toString(),
-            username: updatedUser.username,
-            fullname: updatedUser.fullname,
-            email: updatedUser.email,
-            age: updatedUser.age,
-            location: updatedUser.location,
-            bio: updatedUser.bio,
-            memberSince: updatedUser.memberSince
-        };
-
-        res.json(req.session.user);
+        // Ensure consistent fields for frontend
+        res.json({
+            username: user.username || '',
+            fullname: user.fullname || '',
+            email: user.email || '',
+            age: user.age || '',
+            location: user.location || '',
+            bio: user.bio || '',
+            memberSince: user.createdAt || ''
+        });
     } catch (err) {
-        console.error(err);
-        res.status(500).send('Error updating profile');
+        console.error('Fetch profile error:', err);
+        res.status(500).json({ error: 'Server error fetching profile' });
     }
 });
 
-// Places API
-app.use("/api/places", require("./routes/places"));
+/* ================= API: Update Profile ================= */
+app.put('/api/update-profile', async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        if (!userId) return res.status(401).json({ error: 'Not logged in' });
+
+        const { fullname, email, age, location, bio } = req.body;
+
+        // Optional: Validate required fields
+        if (!fullname || !email || !age) {
+            return res.status(400).json({ error: 'Fullname, email, and age are required' });
+        }
+
+        const updatedUser = await User.findByIdAndUpdate(
+            req.session.userId,
+            {
+                fullname: fullname.trim(),
+                email: email.trim(),
+                age: Number(age),
+                location: location ? location.trim() : '',
+                bio: bio ? bio.trim() : ''
+            },
+            { new: true, runValidators: true }
+        ).select('-password');
+
+        if (!updatedUser) return res.status(404).json({ error: 'User not found' });
+
+        console.log('UPDATED USER IN MONGO:', updatedUser); // 🔍 debug
+
+        res.json(updatedUser);
+    } catch (err) {
+        console.error('Update profile error:', err);
+        res.status(500).json({ error: 'Profile update failed' });
+    }
+});
+
+app.use('/api/places', require('./routes/places'));
 
 const PORT = 3000;
-app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
+app.listen(PORT, () =>
+  console.log(`Server running at http://localhost:${PORT}`)
+);
