@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ExploreNI Map</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.css" rel="stylesheet" />
+    <style>
+        /* Map-specific CSS */
+        #map { width: 100%; height: 600px; margin-top: 10px; }
+        .marker { background-color: #ff5722; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; border: 2px solid white; }
+        .marker-highlight { transform: scale(1.5); border-color: yellow; }
+
+        /* Sidebar styling */
+        #sidebar { position: absolute; right: 0; top: 0; width: 350px; height: 100%; background: #fff; overflow-y: auto; transform: translateX(100%); transition: transform 0.3s; z-index: 1000; padding: 50px 10px 10px 10px; box-shadow: -2px 0 5px rgba(0,0,0,0.3); }
+        #sidebar.open { transform: translateX(0); }
+        .close-btn { cursor: pointer; font-size: 20px; display: block; text-align: right; position: absolute; top: 10px; right: 10px; }
+        .place-card { margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+        .place-card img { width: 100%; border-radius: 5px; margin-bottom: 5px; }
+
+        #search-results { position: absolute; background: #fff; border: 1px solid #ccc; max-height: 200px; overflow-y: auto; width: 300px; display: none; z-index: 2000; }
+        #search-results div { padding: 5px; cursor: pointer; }
+        #search-results div:hover { background: #eee; }
+    </style>
+</head>
+<body>
+<nav class="navbar tm-top-bar">
+    <a class="navbar-brand" href=""><img src="img/ExploreNI_logo.png" width="150px" height="auto"></a>
+    <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link active" href="homepage.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="map.html">Map</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Saved</a></li>
+        <li class="nav-item"><a class="nav-link" href="results.html">Explore</a></li>
+        <li class="nav-item"><a class="nav-link" href="profilepage.html">Profile</a></li>
+    </ul>
+    </div>
+</nav>
+<script>
+    window.addEventListener('scroll', function () {
+        const navbar = document.querySelector('.tm-top-bar');
+        if(window.scrollY >50){
+           navbar.style.backgroundColor = 'rgba(255,255,255,0.8)';}
+        else{
+            navbar.style.backgroundColor = 'rgba(255,255,255,1)';}
+    });
+</script>
+
+<section id="top-section" class="results-top-section">
+    <div class="top-content">
+        <a href="homepage.html" class="back-home"> Back to home</a>
+        <h1 id="top-location"> Explore</h1>
+        <p id="top-subtitle"> </p>
+    </div>
+</section>
+
+<div id="search-container">
+    <input type="text" id="search-input" placeholder="Search for a place or location..." />
+    <button id="search-btn">Search</button>
+    <div id="search-results"></div>
+</div>
+
+<div id="map"></div>
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <span class="close-btn" id="close-sidebar">&times;</span>
+    <div id="sidebar-content"></div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.js"></script>
+<script>
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://api.maptiler.com/maps/outdoor/style.json?key=hA0jSI2CHGXJHjooWumw',
+      center: [-6.5, 54.6],
+      zoom: 7
+    });
+
+    let allMarkers = [];
+    let highlightedMarker = null;
+
+    // Sidebar elements
+    const sidebar = document.getElementById('sidebar');
+    const sidebarContent = document.getElementById('sidebar-content');
+    const closeSidebar = document.getElementById('close-sidebar');
+    closeSidebar.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      removeHighlight();
+    });
+
+    // Load places
+    async function loadPlaces() {
+      try {
+        const res = await fetch('/api/places');
+        const places = await res.json();
+
+        places.forEach(place => {
+          if (place.geo && place.geo.coordinates) {
+            const el = document.createElement('div');
+            el.className = 'marker';
+
+            const marker = new maplibregl.Marker(el)
+              .setLngLat(place.geo.coordinates)
+              .addTo(map);
+
+            // Card HTML
+            const cardHTML = `
+              <div class="place-card" data-name="${place.name.toLowerCase()}" data-location="${place.location.toLowerCase()}">
+                <img src="${place.image}" alt="${place.name}">
+                <div class="place-content">
+                  <div class="place-meta">
+                    <span class="badge">${place.category || 'N/A'}</span>
+                    <span class="rating">★ ${place.rating || "N/A"}</span>
+                  </div>
+                  <div class="place-title">${place.name}</div>
+                  <div class="place-desc">${place.description}</div>
+                  <div class="place-footer">
+                    <span>${place.duration || "1–2 hours"}</span>
+                    <span>${place.difficulty || "N/A"} · ${place.ageGroup || "All Ages"}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+
+            // Attach click to marker object
+            marker.getElement().addEventListener('click', () => {
+              showSidebar([cardHTML]);
+              highlightMarker({ element: el });
+              map.flyTo({ center: place.geo.coordinates, zoom: 14 });
+            });
+
+            allMarkers.push({
+              marker,
+              element: el,
+              name: place.name.toLowerCase(),
+              location: place.location.toLowerCase(),
+              coordinates: place.geo.coordinates,
+              cardHTML,
+              data: place
+            });
+          }
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    loadPlaces();
+
+    // Sidebar helpers
+    function showSidebar(cards) {
+      sidebarContent.innerHTML = cards.join('');
+      sidebar.classList.add('open');
+
+      // Add hover events for each card
+      const cardElements = sidebarContent.querySelectorAll('.place-card');
+      cardElements.forEach(cardEl => {
+        cardEl.addEventListener('mouseenter', () => {
+          const name = cardEl.dataset.name;
+          const markerObj = allMarkers.find(m => m.name === name);
+          if (markerObj) {
+            highlightMarker(markerObj);
+            map.flyTo({ center: markerObj.coordinates, zoom: 14 });
+          }
+        });
+        cardEl.addEventListener('mouseleave', () => removeHighlight());
+      });
+    }
+
+    function highlightMarker(markerObj) {
+      removeHighlight();
+      highlightedMarker = markerObj;
+      markerObj.element.classList.add('marker-highlight');
+    }
+
+    function removeHighlight() {
+      if (highlightedMarker) highlightedMarker.element.classList.remove('marker-highlight');
+      highlightedMarker = null;
+    }
+
+    // Search logic
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-btn');
+    const searchResults = document.getElementById('search-results');
+
+    function showDropdown(matches) {
+      searchResults.innerHTML = '';
+      if (!matches.length) { searchResults.style.display = 'none'; return; }
+      matches.forEach(item => {
+        const div = document.createElement('div');
+        div.textContent = `${item.data.name} (${item.data.location})`;
+        div.addEventListener('click', () => {
+          showSidebar([item.cardHTML]);
+          highlightMarker(item);
+          searchResults.style.display = 'none';
+        });
+        searchResults.appendChild(div);
+      });
+      searchResults.style.display = 'block';
+    }
+
+    function filterMarkers() {
+      const query = searchInput.value.trim().toLowerCase();
+      const matches = allMarkers.filter(item => item.name.includes(query) || item.location.includes(query));
+
+      // Update sidebar with all matching cards
+      const cards = matches.map(item => item.cardHTML);
+      if (cards.length) showSidebar(cards);
+      else sidebarContent.innerHTML = '<p>No matching places found.</p>';
+
+      // Show dropdown suggestions while typing
+      showDropdown(matches);
+
+      // Toggle marker visibility
+      allMarkers.forEach(item => {
+        item.element.style.display = matches.includes(item) ? '' : 'none';
+      });
+    }
+
+    searchBtn.addEventListener('click', () => {
+      filterMarkers();
+
+      // Pan map to bounds
+      const matches = allMarkers.filter(item =>
+        item.name.includes(searchInput.value.trim().toLowerCase()) ||
+        item.location.includes(searchInput.value.trim().toLowerCase())
+      );
+      if (matches.length > 0) {
+        const bounds = matches.reduce(
+          (b, item) => b.extend(item.coordinates),
+          new maplibregl.LngLatBounds(matches[0].coordinates, matches[0].coordinates)
+        );
+        map.fitBounds(bounds, { padding: 50 });
+      }
+    });
+
+    searchInput.addEventListener('input', filterMarkers);
+    searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchBtn.click(); });
+
+    // Hide dropdown if clicking outside
+    document.addEventListener('click', e => {
+      if (!document.getElementById('search-container').contains(e.target)) {
+        searchResults.style.display = 'none';
+      }
+    });
+</script>
+<footer class="footer">
+    <div class="footer-container">
+
+        <div class="footer-brand">
+            <img src="img/ExploreNI_logo.png" width="150px" height="auto">
+            <p> Your guide to outdoor activities and adventures in Northern Ireland</p>
+        </div>
+
+        <div class="footer-column">
+            <h4>Explore</h4>
+            <ul>
+                <li><a href="#">Activities</a></li>
+                <li><a href="#">Trails</a></li>
+                <li><a href="#">Indoor fun</a></li>
+                <li><a href="#">Family friendly</a></li>
+                <li><a href="#">Map View</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-column">
+            <h4>Company</h4>
+            <ul>
+                <li><a href="#">About us</a></li>
+                <li><a href="#">Contact</a></li>
+                <li><a href="#">Privacy</a></li>
+                <li><a href="#">Blog</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-column">
+            <h4>Get in touch</h4>
+            <ul class="contact-info">
+                <li> awatters@exploreni.com</li>
+                <li> +44 12 3456 7890</li>
+            </ul>
+        </div>
+
+    </div>
+    <div class="footer-bottom">
+        <p> @ 2025 exploreNI. All rights reserved.</p>
+    </div>
+</footer>
+</body>
+</html>
