@@ -22,6 +22,7 @@
         </ul>
     </div>
 </nav>
+<!-- script for navbar-->
 <script>
     window.addEventListener('scroll', function () {
         const navbar = document.querySelector('.tm-top-bar');
@@ -41,13 +42,14 @@
         </div>
 </section>
 
-<!-- About Section -->
+<!-- text section describing below searchbar -->
 <section id="about" class="tm-section tm-bg-white tm-section-pad">
         <h2 class="tm-section-title-2 tm-color-primary">Search Bar</h2>
         <p class="tm-font-normal">Search with ease for local activities near you or across the country at the click of a button!</p>
 </section>
     <div class="search-container">
 
+        <!-- activity searchbar -->
         <div class="search-row">
             <div class="search-input small-input">
                 <span class="icon"> Search </span>
@@ -55,7 +57,7 @@
             </div>
 
         </div>
-        <!-- Location Search -->
+        <!-- location searchbar -->
         <div class="location-input small-input">
                 <span class="icon">Location</span>
                 <input type="text" id="locationInput" placeholder="Location" />
@@ -64,7 +66,7 @@
         <div class="filter-top">
             <button class="filter-btn" id="filterToggle">Filters</button>
         </div>
-        <!-- Filter Box -->
+        <!-- filter box with names of pills -->
         <div class="filter-box" id="filterBox">
             <div class="filter-section">
                 <h4>Category</h4>
@@ -93,7 +95,7 @@
 
     </div>
 
-
+<!-- script for the filter box in searchbar and for pill selection -->
     <script>
         const toggle = document.getElementById("filterToggle");
         const filterBox = document.getElementById("filterBox");
@@ -110,7 +112,7 @@
     </script>
 
 
-<!-- Services Section -->
+<!-- panel section  -->
 <section id="services" class="tm-section tm-bg-gray tm-section-pad">
     <div class="container text-center">
         <h2 class="tm-section-title-2 tm-color-primary">Our Services</h2>
@@ -157,7 +159,7 @@
     </div>
 </section>
 <br>
-<!-- Contact Section -->
+<!-- contact section -->
 <section id="contact" class="tm-section tm-bg-dark-blue tm-section-pad">
     <div class="container text-center tm-color-white">
         <h2 class="tm-section-title">Get in Touch</h2>
@@ -166,6 +168,7 @@
     </div>
 </section>
 
+<!-- footer section -->
 <footer class="footer">
     <div class="footer-container">
 
