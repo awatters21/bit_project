@@ -1196,21 +1196,23 @@ color: #666;}
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
     padding: 30px 40px;
+    font-color: black;
 }
 
 .stat-card {
     background: white;
     padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08)
+    text-color: black;
 }
 
 .stat-card h2 {
     font-size: 28px;
-    color: white;
+    text-color: black;
 }
 
-.blue { border-left: 6px solid #3b82f6; }
+.blue { border-left: 6px solid #3b82f6; text-color: black}
 .red { border-left: 6px solid #ef4444; }
 .yellow { border-left: 6px solid #facc15; }
 .green { border-left: 6px solid #22c55e; }
@@ -1426,4 +1428,63 @@ color: #666;}
   transform: scale(1.5);
   transition: transform 0.2s ease;
   z-index: 50 !important;
+}
+
+/* saved button formatting */
+.image-wrap {
+  position: relative;
+}
+
+/* Circular bookmark button, smaller and in corner */
+.bookmark-btn {
+  position: absolute;
+  top: -25px;       /* closer to top */
+  right: 1px;     /* closer to right */
+  width: 32px;    /* smaller size */
+  height: 32px;   /* smaller size */
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Bookmark shape (icon inside button) */
+.bookmark-btn::before {
+  content: "";
+  width: 8px;
+  height: 16px;
+  background: transparent;
+  border: 2px solid #333;
+  border-bottom: none;
+  border-radius: 2px 2px 0 0;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    50% 75%,
+    0 100%
+  );
+}
+
+/* Saved state */
+.bookmark-btn.saved::before {
+  background: #2ecc71;
+  border-color: #2ecc71;
+}
+
+/* Hover feedback */
+.bookmark-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+
+/* Click feedback */
+.bookmark-btn:active {
+  transform: scale(0.95);
 }
