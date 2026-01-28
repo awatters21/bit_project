@@ -174,3 +174,46 @@ app.get('/api/places', async (req, res) => {
 app.get('/map', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'map.html'));
 });
+
+// Place saved/unsaved toggle
+
+app.post("/api/saved/toggle", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: "Not logged in" });
+  }
+
+  const { placeId } = req.body;
+  const user = await User.findById(req.session.userId);
+
+  const index = user.savedPlaces.indexOf(placeId);
+
+  if (index === -1) {
+    user.savedPlaces.push(placeId);
+    await user.save();
+    return res.json({ saved: true });
+  } else {
+    user.savedPlaces.splice(index, 1);
+    await user.save();
+    return res.json({ saved: false });
+  }
+});
+
+// get saved places
+
+app.get("/api/saved", async (req, res) => {
+  if (!req.session.userId) return res.json([]);
+
+  const user = await User.findById(req.session.userId)
+    .populate("savedPlaces");
+
+  res.json(user.savedPlaces);
+});
+
+// get saved id's
+app.get("/api/saved/ids", async (req, res) => {
+  if (!req.session.userId) return res.json([]);
+
+  const user = await User.findById(req.session.userId);
+  res.json(user.savedPlaces.map(id => id.toString()));
+});
+

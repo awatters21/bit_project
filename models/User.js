@@ -7,7 +7,11 @@ const UserSchema = new mongoose.Schema({
   age: {type: Number},
   location: {type: String},
   fullname: String,
-  bio: String
+  bio: String,
+  savedPlaces: [{
+    type: mongoose.Schema.Types.ObjectID,
+    ref: 'Place'
+    }]
 });
 const User = mongoose.models.User || mongoose.model('User', UserSchema);
 module.exports = User;
