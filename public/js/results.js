@@ -64,7 +64,8 @@ function loadPlaces() {
         const isSaved = savedIDs.includes(place._id);
 
         return `
-          <div class="place-card">
+          <a href="place.html?id=${place._id}" class="place-link">
+           <div class="place-card">
             <div class="image-wrap">
               <img src="${place.image}" alt="${place.name}">
               <button
@@ -89,6 +90,7 @@ function loadPlaces() {
               </div>
             </div>
           </div>
+          </a>
         `;
       }).join("");
     })
@@ -104,6 +106,8 @@ function loadPlaces() {
 // -------------------------------
 document.addEventListener("click", async (e) => {
   if (!e.target.classList.contains("bookmark-btn")) return;
+    e.preventDefault();
+    e.stopPropagation();
 
   const btn = e.target;
   const placeId = btn.dataset.id;

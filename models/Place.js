@@ -23,6 +23,7 @@ const PlaceSchema = new mongoose.Schema({
   image: String,
   rating: Number,
   description: String,
+  ext_description: String,
   duration: String,
   distance: String,
   difficulty: String,
