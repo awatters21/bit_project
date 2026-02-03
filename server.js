@@ -217,3 +217,66 @@ app.get("/api/saved/ids", async (req, res) => {
   res.json(user.savedPlaces.map(id => id.toString()));
 });
 
+// Get logged-in user profile (for frontend username display)
+app.get("/api/profile", async (req, res) => {
+  try {
+    const userId = req.session.userId;
+    if (!userId) return res.status(401).json({ error: "Not logged in" });
+
+    const user = await User.findById(userId).select('-password').lean();
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    res.json({
+      username: user.username,
+      fullname: user.fullname
+    });
+  } catch (err) {
+    console.error("Failed to fetch profile:", err);
+    res.status(500).json({ error: "Failed to fetch profile" });
+  }
+});
+
+// GET all reviews for a specific place
+app.get("/api/places/:id/reviews", async (req, res) => {
+  try {
+    const reviews = await Review.find({ placeId: req.params.id })
+                                .sort({ createdAt: -1 }) // newest first
+                                .lean();
+    res.json(reviews);
+  } catch (err) {
+    console.error("Failed to load reviews:", err);
+    res.status(500).json({ error: "Failed to load reviews" });
+  }
+});
+
+const Review = require("./models/Review");
+// POST review route
+app.post("/api/places/:id/reviews", async (req, res) => {
+  try {
+    // Get logged-in user from session
+    const userId = req.session.userId; // adjust if you use a different property
+    if (!userId) return res.status(401).json({ error: "Not logged in" });
+
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    const { rating, comment } = req.body;
+
+    if (!rating || !comment) {
+      return res.status(400).json({ error: "Rating and comment are required" });
+    }
+
+    const review = new Review({
+      placeId: req.params.id,
+      name: user.fullname, // ✅ automatically use user's name
+      rating,
+      comment
+    });
+
+    await review.save();
+    res.status(201).json(review);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to save review" });
+  }
+});
