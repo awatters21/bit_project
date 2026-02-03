@@ -61,6 +61,34 @@
     <ul id="place-highlights"></ul>
 </section>
 
+<section class="place-reviews" style="display:none;">
+    <h3>Reviews</h3>
+
+    <!-- Review form card -->
+    <div class="review-form-card">
+        <h4>Leave a review</h4>
+
+        <form id="review-form">
+            <input type="text" id="review-name" readonly /> <!-- shows username -->
+            <select id="review-rating" required>
+                <option value="">Rating</option>
+                <option value="5">★★★★★</option>
+                <option value="4">★★★★</option>
+                <option value="3">★★★</option>
+                <option value="2">★★</option>
+                <option value="1">★</option>
+            </select>
+            <textarea id="review-comment" placeholder="Write your review..." required></textarea>
+            <button type="submit">Post review</button>
+        </form>
+
+    </div>
+
+    <!-- Reviews list -->
+    <div id="reviews-container" class="reviews-list"></div>
+</section>
+
+
 <section class="place-info-card">
     <h2 id="place-price"></h2>
 

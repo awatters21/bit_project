@@ -1,3 +1,6 @@
+/* -------------------------------
+   Get place ID from URL
+-------------------------------- */
 const params = new URLSearchParams(window.location.search);
 const placeId = params.get("id");
 
@@ -8,9 +11,19 @@ if (!placeId) {
 
 let currentPlace = null;
 let savedIDs = [];
+let loggedInUsername = "";
 
 /* -------------------------------
-   Load saved IDs FIRST
+   DOM elements
+-------------------------------- */
+const reviewsSection = document.querySelector(".place-reviews");
+const overviewSection = document.querySelector(".place-overview");
+const tabButtons = document.querySelectorAll(".place-tabs button");
+const reviewForm = document.getElementById("review-form");
+const nameField = document.getElementById("review-name");
+
+/* -------------------------------
+   Load saved IDs first
 -------------------------------- */
 fetch("/api/saved/ids")
   .then(res => res.json())
@@ -18,6 +31,22 @@ fetch("/api/saved/ids")
     savedIDs = ids;
     loadPlace();
   });
+
+/* -------------------------------
+   Load logged-in user info
+-------------------------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  if (!nameField) return;
+
+  fetch("/api/profile")
+    .then(res => res.json())
+    .then(user => {
+      loggedInUsername = user.username || "";
+      nameField.value = loggedInUsername;
+      nameField.readOnly = true; // prevent editing
+    })
+    .catch(err => console.error("Failed to load profile", err));
+});
 
 /* -------------------------------
    Fetch + render place
@@ -49,11 +78,9 @@ function renderPlace(place) {
   document.getElementById("place-location-full").textContent = place.location;
 
   document.getElementById("place-rating").textContent = `★ ${place.rating || "4.8"}`;
-  document.getElementById("place-distance").textContent =
-    place.distance || "2.1km away";
+  document.getElementById("place-distance").textContent = place.distance || "2.1km away";
 
-  document.getElementById("place-duration").textContent =
-    place.duration || "1–2 hours";
+  document.getElementById("place-duration").textContent = place.duration || "1–2 hours";
   document.getElementById("place-difficulty").textContent =
     `${place.difficulty || "Easy"} · ${place.ageGroup || "All Ages"}`;
 
@@ -63,29 +90,26 @@ function renderPlace(place) {
   /* Highlights */
   const highlights = document.getElementById("place-highlights");
   highlights.innerHTML = "";
-
   (place.highlights || []).forEach(item => {
     const li = document.createElement("li");
     li.textContent = item;
     highlights.appendChild(li);
   });
 
-  /* Bookmark initial state (same logic as explore page) */
+  /* Bookmark setup */
   const saveBtn = document.getElementById("save-btn");
-  if (savedIDs.includes(place._id)) {
-    saveBtn.classList.add("saved");
-  }
+  saveBtn.dataset.id = place._id;
+  if (savedIDs.includes(place._id)) saveBtn.classList.add("saved");
 }
 
 /* -------------------------------
    Toggle save / unsave (bookmark)
-   SAME PATTERN AS EXPLORE PAGE
 -------------------------------- */
 document.addEventListener("click", async (e) => {
   if (!e.target.classList.contains("bookmark-btn")) return;
-    e.preventDefault();
-    e.stopPropagation();
 
+  e.preventDefault();
+  e.stopPropagation();
 
   const btn = e.target;
   const placeId = btn.dataset.id;
@@ -105,9 +129,6 @@ document.addEventListener("click", async (e) => {
 /* -------------------------------
    Tabs (Overview / Reviews)
 -------------------------------- */
-const tabButtons = document.querySelectorAll(".place-tabs button");
-const overviewSection = document.querySelector(".place-overview");
-
 tabButtons.forEach(btn => {
   btn.addEventListener("click", () => {
     tabButtons.forEach(b => b.classList.remove("active"));
@@ -115,9 +136,77 @@ tabButtons.forEach(btn => {
 
     if (btn.textContent === "Overview") {
       overviewSection.style.display = "block";
+      reviewsSection.style.display = "none";
     } else {
       overviewSection.style.display = "none";
-      // Reviews will go here later
+      reviewsSection.style.display = "block";
+      loadReviews();
     }
   });
 });
+
+/* -------------------------------
+   Load reviews for this place
+-------------------------------- */
+function loadReviews() {
+  fetch(`/api/places/${placeId}/reviews`)
+    .then(res => res.json())
+    .then(reviews => {
+      const container = document.getElementById("reviews-container");
+      container.innerHTML = "";
+
+      if (!reviews || reviews.length === 0) {
+        container.innerHTML = "<p>No reviews yet. Be the first!</p>";
+        return;
+      }
+
+      reviews.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "review-card";
+
+        div.innerHTML = `
+          <strong>${r.name}</strong>
+          <span>★ ${r.rating}</span>
+          <p>${r.comment}</p>
+        `;
+
+        container.appendChild(div);
+      });
+    })
+    .catch(err => console.error("Failed to load reviews", err));
+}
+
+/* -------------------------------
+   Submit review
+-------------------------------- */
+if (reviewForm) {
+  reviewForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const rating = document.getElementById("review-rating").value;
+    const comment = document.getElementById("review-comment").value.trim();
+
+    if (!rating || !comment) {
+      alert("Please fill in all fields");
+      return;
+    }
+
+    const res = await fetch(`/api/places/${placeId}/reviews`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: loggedInUsername, // read-only username
+        rating,
+        comment
+      })
+    });
+
+    if (!res.ok) {
+      alert("Failed to post review");
+      return;
+    }
+
+    reviewForm.reset();
+    loadReviews();
+  });
+}
