@@ -54,21 +54,21 @@ A full-stack explorer app that allows users to explore activities throughout Nor
 
 
 ## Folder Structure
-├── models
-├── public
-  └── img
-  └── js
-  └── style.css
-  └── html
-├── routes
-├── package.json
-├── seedPlaces.js
-├── server.js
-└── README.md
+- models
+-  public
+    - img
+    - js
+    - style.css
+    - html
+- routes
+- package.json
+- seedPlaces.js
+- server.js
+- README.md
 
 
 
 ## Author
-Your Name  
+Your Name: Andrew Watters  
 GitHub: @awatters21
 
