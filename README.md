@@ -69,6 +69,6 @@ A full-stack explorer app that allows users to explore activities throughout Nor
 
 
 ## Author
-Your Name: Andrew Watters  
+Name: Andrew Watters  
 GitHub: @awatters21
 
