@@ -112,22 +112,27 @@
 
             // card design similar to results.html
             const cardHTML = `
-              <div class="place-card" data-name="${place.name.toLowerCase()}" data-location="${place.location.toLowerCase()}">
+            <div class="place-card"
+                data-name="${place.name.toLowerCase()}">
+
                 <img src="${place.image}" alt="${place.name}">
                 <div class="place-content">
                   <div class="place-meta">
                     <span class="badge">${place.category || 'N/A'}</span>
                     <span class="rating">★ ${place.rating || "N/A"}</span>
                   </div>
+
                   <div class="place-title">${place.name}</div>
                   <div class="place-desc">${place.description}</div>
+
                   <div class="place-footer">
                     <span>${place.duration || "1–2 hours"}</span>
                     <span>${place.difficulty || "N/A"} · ${place.ageGroup || "All Ages"}</span>
                   </div>
                 </div>
-              </div>
-            `;
+            </div>
+          `;
+
 
             // click allows for location selection
             marker.getElement().addEventListener('click', () => {
@@ -156,23 +161,37 @@
 
     // Sidebar helpers
     function showSidebar(cards) {
-      sidebarContent.innerHTML = cards.join('');
-      sidebar.classList.add('open');
+        sidebarContent.innerHTML = cards.join('');
+        sidebar.classList.add('open');
 
-      // hover zooms to each cad based on geo.coordinates
-      const cardElements = sidebarContent.querySelectorAll('.place-card');
-      cardElements.forEach(cardEl => {
-        cardEl.addEventListener('mouseenter', () => {
-          const name = cardEl.dataset.name;
-          const markerObj = allMarkers.find(m => m.name === name);
-          if (markerObj) {
-            highlightMarker(markerObj);
-            map.flyTo({ center: markerObj.coordinates, zoom: 14 });
-          }
-        });
-        cardEl.addEventListener('mouseleave', () => removeHighlight());
-      });
-    }
+        const cardElements = sidebarContent.querySelectorAll('.place-card');
+
+        cardElements.forEach(cardEl => {
+            cardEl.addEventListener('click', () => {
+              const name = cardEl.dataset.name;
+
+              const markerObj = allMarkers.find(m => m.name === name);
+
+              if (markerObj && markerObj.data && markerObj.data._id) {
+                const placeId = markerObj.data._id.toString();
+                window.location.href = `place.html?id=${placeId}`;
+              } else {
+                console.error("Place ID not found");
+              }
+            });
+
+    // Hover highlight (your existing feature)
+    cardEl.addEventListener('mouseenter', () => {
+      const name = cardEl.dataset.name;
+      const markerObj = allMarkers.find(m => m.name === name);
+      if (markerObj) {
+        highlightMarker(markerObj);
+        map.flyTo({ center: markerObj.coordinates, zoom: 14 });
+      }
+    });
+    cardEl.addEventListener('mouseleave', () => removeHighlight());
+  });
+}
     // highlights selected marker
     function highlightMarker(markerObj) {
       removeHighlight();
