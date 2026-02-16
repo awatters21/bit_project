@@ -268,7 +268,7 @@ app.post("/api/places/:id/reviews", async (req, res) => {
 
     const review = new Review({
       placeId: req.params.id,
-      name: user.fullname, // ✅ automatically use user's name
+      name: user.fullname,
       rating,
       comment
     });
@@ -280,3 +280,114 @@ app.post("/api/places/:id/reviews", async (req, res) => {
     res.status(500).json({ error: "Failed to save review" });
   }
 });
+
+//recently viewed route
+app.get('/api/recently-viewed', async (req, res) => {
+    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+    try {
+        const user = await User.findById(req.session.userId);
+        res.json(user.recentlyViewed || []);
+    } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+// adds recently viewed activities
+app.post('/api/add-recently-viewed', async (req, res) => {
+    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+    const { activityId, title, location } = req.body;
+
+    try {
+        const user = await User.findById(req.session.userId);
+
+        // Remove duplicate if exists
+        user.recentlyViewed = user.recentlyViewed.filter(
+            item => item.activityId.toString() !== activityId
+        );
+
+        // Add to beginning
+        user.recentlyViewed.unshift({
+            activityId,
+            title,
+            location
+        });
+
+        // Limit to last 10
+        user.recentlyViewed = user.recentlyViewed.slice(0, 10);
+
+        await user.save();
+
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: 'Error saving view' });
+    }
+});
+
+
+//my reviews route
+app.get('/api/my-reviews', async (req, res) => {
+    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+    try {
+        const user = await User.findById(req.session.userId);
+        res.json(user.reviews || []);
+    } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+app.post("/api/add-review-to-user", async (req, res) => {
+  if (!req.session.userId)
+    return res.status(401).json({ error: "Not logged in" });
+
+  const { activityId, activityTitle, rating, comment } = req.body;
+
+  try {
+    const user = await User.findById(req.session.userId);
+
+    user.reviews.push({
+      activityId,
+      activityTitle,
+      rating,
+      comment,
+      createdAt: new Date()
+    });
+
+    if (user.reviews.length === 1) {
+      user.achievements.push({
+        title: "First Review!",
+        description: "You left your first review 🎉",
+        unlockedAt: new Date()
+      });
+    }
+
+    if (user.reviews.length === 5) {
+      user.achievements.push({
+        title: "Explorer Reviewer",
+        description: "Left 5 reviews!",
+        unlockedAt: new Date()
+      });
+    }
+
+    await user.save();
+
+    res.json({ success: true });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+//achievements route
+app.get('/api/achievements', async (req, res) => {
+    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+    try {
+        const user = await User.findById(req.session.userId);
+        res.json(user.achievements || []);
+    } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
