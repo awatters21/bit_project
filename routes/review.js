@@ -20,4 +20,12 @@ app.post("/api/places/:id/reviews", async (req, res) => {
 
   await review.save();
   res.status(201).json(review);
+
+if (user.reviews.length === 5) {
+    user.achievements.push({
+       title: 'Explorer Reviewer',
+       description: 'Left 5 reviews!'
+      });
+  }
+
 });

@@ -100,6 +100,7 @@ function renderPlace(place) {
   const saveBtn = document.getElementById("save-btn");
   saveBtn.dataset.id = place._id;
   if (savedIDs.includes(place._id)) saveBtn.classList.add("saved");
+  saveRecentlyViewed(place);
 }
 
 /* -------------------------------
@@ -144,6 +145,22 @@ tabButtons.forEach(btn => {
     }
   });
 });
+async function saveRecentlyViewed(place) {
+  try {
+    await fetch("/api/add-recently-viewed", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        activityId: place._id,
+        title: place.name,
+        location: place.location
+      })
+    });
+  } catch (err) {
+    console.error("Failed to save recently viewed:", err);
+  }
+}
 
 /* -------------------------------
    Load reviews for this place
@@ -191,11 +208,12 @@ if (reviewForm) {
       return;
     }
 
+    // 1️⃣ Save review to place
     const res = await fetch(`/api/places/${placeId}/reviews`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name: loggedInUsername, // read-only username
+        name: loggedInUsername,
         rating,
         comment
       })
@@ -205,8 +223,20 @@ if (reviewForm) {
       alert("Failed to post review");
       return;
     }
+    await fetch("/api/add-review-to-user", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        activityId: placeId,
+        activityTitle: currentPlace.name,
+        rating,
+        comment
+      })
+    });
 
     reviewForm.reset();
     loadReviews();
   });
 }
+
