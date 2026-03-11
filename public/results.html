@@ -8,10 +8,13 @@
     <!--    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>-->
     <!--    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">-->
     <link rel="stylesheet" href="style.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div id="main-content" tabindex="-1"></div>
 <!-- Navigation Bar -->
-<nav class="navbar tm-top-bar">
+<nav class="navbar tm-top-bar" aria-label="Primary">
     <a class="navbar-brand" href=""><img src="img/ExploreNI_logo.png" width="150px" height="auto"></a>
     <ul class="navbar-nav">
         <li class="nav-item"><a class="nav-link" href="homepage.html">Home</a></li>
@@ -42,12 +45,14 @@
 
 <div id="results" class="results-grid"></div>
 
-<script src="js/results.js"></script>
 
+
+<script src="js/saveListModal.js"></script>
+<script src="js/results.js"></script>
 </body>
+
 <footer class="footer">
     <div class="footer-container">
-
         <div class="footer-brand">
             <img src="img/ExploreNI_logo.png" width="150px" height="auto">
             <p> Your guide to outdoor activities and adventures in Northern Ireland</p>
@@ -88,3 +93,12 @@
     </div>
 </footer>
 </html>
+
+
+
+
+
+
+
+
+

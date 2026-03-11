@@ -1,147 +1,761 @@
-document.addEventListener('DOMContentLoaded', () => {
-    loadProfile();
-    setupTabs();
+document.addEventListener("DOMContentLoaded", () => {
+  initializeProfilePage();
 });
 
 let currentUser = {};
+let recentActivities = [];
+let reviewsCache = [];
+let achievementsCache = [];
+let showAllRecent = false;
+let tabButtons = [];
 
-/* ================= Load Profile ================= */
+const socialState = {
+  friends: [],
+  requestsReceived: [],
+  requestsSent: [],
+  searchResults: [],
+  activeFriendId: null,
+  chatMessages: []
+};
+
+const RECENT_PREVIEW_COUNT = 3;
+
+async function initializeProfilePage() {
+  setupTabs();
+  setupEditProfileModal();
+  await loadProfile();
+  setActiveTab(0);
+}
+
 async function loadProfile() {
-    try {
-        const res = await fetch('/api/me', {
-            credentials: 'include',
-            cache: 'no-store'
-        });
-
-        if (!res.ok) {
-            window.location.href = '/login';
-            return;
-        }
-
-        currentUser = await res.json();
-        displayProfile(currentUser);
-        loadRecentlyViewed(); // default tab
-
-    } catch (err) {
-        console.error('Profile load error:', err);
-    }
-}
-
-/* ================= Display ================= */
-function displayProfile(user) {
-    document.getElementById('name').textContent = user.fullname || '—';
-    document.getElementById('usernameDisplay').textContent = user.username || '—';
-    document.getElementById('ageDisplay').textContent = user.age || '—';
-    document.getElementById('location').textContent = user.location || '—';
-    document.getElementById('bio').textContent = user.bio || '—';
-    document.getElementById('emailDisplay').textContent = user.email || '—';
-
-    document.getElementById('member').textContent =
-        user.memberSince
-            ? `Member since ${new Date(user.memberSince).toLocaleDateString()}`
-            : '';
-}
-
-/* ================= Tabs ================= */
-function setupTabs() {
-    const buttons = document.querySelectorAll('.tabs button');
-    const content = document.getElementById('visited-list');
-
-    buttons.forEach((btn, index) => {
-        btn.addEventListener('click', () => {
-            buttons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            switch (index) {
-                case 0: loadRecentlyViewed(); break;
-                case 1: loadMyReviews(); break;
-                case 2: loadAchievements(); break;
-                case 3: loadSettings(); break;
-            }
-        });
+  try {
+    const res = await fetch("/api/me", {
+      credentials: "include",
+      cache: "no-store"
     });
+
+    if (!res.ok) {
+      window.location.href = "/landingpage.html";
+      return;
+    }
+
+    currentUser = await res.json();
+    displayProfile(currentUser);
+    populateEditForm(currentUser);
+
+    await Promise.all([loadRecentlyViewed(), loadMyReviews(true), loadAchievements(true)]);
+  } catch (err) {
+    console.error("Profile load error:", err);
+  }
 }
 
-/* ================= Recently Viewed ================= */
+function displayProfile(user) {
+  document.getElementById("name").textContent = user.fullname || "Your Profile";
+  document.getElementById("usernameDisplay").textContent = user.username || "-";
+  document.getElementById("ageDisplay").textContent = user.age || "-";
+  document.getElementById("location").textContent = user.location || "Location not set";
+  document.getElementById("bio").textContent = user.bio || "Add a short bio so others can know more about you.";
+  document.getElementById("emailDisplay").textContent = user.email || "-";
+
+  document.getElementById("member").textContent = user.memberSince
+    ? `Member since ${new Date(user.memberSince).toLocaleDateString()}`
+    : "";
+
+  const stats = user.stats || {};
+  document.getElementById("completed").textContent = stats.completed || 0;
+  document.getElementById("saved").textContent = stats.saved || 0;
+  document.getElementById("reviews").textContent = stats.reviews || 0;
+  document.getElementById("points").textContent = stats.points || 0;
+}
+
+function setupTabs() {
+  tabButtons = Array.from(document.querySelectorAll(".tabs button"));
+  tabButtons.forEach((btn, index) => {
+    btn.addEventListener("click", () => {
+      setActiveTab(index);
+    });
+  });
+}
+
+function setActiveTab(index) {
+  tabButtons.forEach((btn, i) => btn.classList.toggle("active", i === index));
+
+  switch (index) {
+    case 0:
+      renderRecentlyViewed();
+      break;
+    case 1:
+      loadMyReviews();
+      break;
+    case 2:
+      loadAchievements();
+      break;
+    case 3:
+      loadAddFriendsTab();
+      break;
+    case 4:
+      loadChatTab();
+      break;
+    case 5:
+      loadSettings();
+      break;
+    default:
+      renderRecentlyViewed();
+  }
+}
+
 async function loadRecentlyViewed() {
-    const container = document.getElementById('visited-list');
-    container.innerHTML = '<p>Loading...</p>';
-
-    const res = await fetch('/api/recently-viewed', { credentials: 'include' });
-    const data = await res.json();
-
-    if (!data.length) {
-        container.innerHTML = '<p>No recent activity.</p>';
-        return;
-    }
-
-    container.innerHTML = data
-        .sort((a, b) => new Date(b.viewedAt) - new Date(a.viewedAt))
-        .map(a => `
-            <div class="card">
-                <h3>${a.title}</h3>
-                <p>${a.location}</p>
-                <small>${new Date(a.viewedAt).toLocaleDateString()}</small>
-            </div>
-        `).join('');
+  const res = await fetch("/api/recently-viewed", { credentials: "include" });
+  recentActivities = await res.json();
+  recentActivities.sort((a, b) => new Date(b.viewedAt) - new Date(a.viewedAt));
+  showAllRecent = false;
 }
 
-/* ================= Reviews ================= */
-async function loadMyReviews() {
-    const container = document.getElementById('visited-list');
-    container.innerHTML = '<p>Loading...</p>';
+function renderRecentlyViewed() {
+  const container = document.getElementById("visited-list");
 
-    const res = await fetch('/api/my-reviews', { credentials: 'include' });
-    const reviews = await res.json();
+  if (!recentActivities.length) {
+    container.innerHTML = '<p class="empty-state">No recent activity yet.</p>';
+    return;
+  }
 
-    if (!reviews.length) {
-        container.innerHTML = '<p>No reviews yet.</p>';
-        return;
-    }
+  const visibleItems = showAllRecent
+    ? recentActivities
+    : recentActivities.slice(0, RECENT_PREVIEW_COUNT);
 
-    container.innerHTML = reviews.map(r => `
+  const cards = visibleItems
+    .map(
+      (activity) => `
+        <div class="card recent-card">
+          <h3>${escapeHtml(activity.title)}</h3>
+          <p>${escapeHtml(activity.location || "Northern Ireland")}</p>
+          <small>Viewed ${new Date(activity.viewedAt).toLocaleDateString()}</small>
+        </div>
+      `
+    )
+    .join("");
+
+  const needsToggle = recentActivities.length > RECENT_PREVIEW_COUNT;
+  container.innerHTML = `${cards}${
+    needsToggle
+      ? `<button id="recent-toggle" class="see-more-btn" type="button">${
+          showAllRecent ? "See less" : "See more"
+        }</button>`
+      : ""
+  }`;
+
+  const toggleEl = document.getElementById("recent-toggle");
+  if (toggleEl) {
+    toggleEl.addEventListener("click", () => {
+      showAllRecent = !showAllRecent;
+      renderRecentlyViewed();
+    });
+  }
+}
+
+async function loadMyReviews(skipRender = false) {
+  const res = await fetch("/api/my-reviews", { credentials: "include" });
+  reviewsCache = await res.json();
+  reviewsCache.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  if (!skipRender) renderMyReviews();
+}
+
+function renderMyReviews() {
+  const container = document.getElementById("visited-list");
+  if (!reviewsCache.length) {
+    container.innerHTML = '<p class="empty-state">No reviews written yet.</p>';
+    return;
+  }
+
+  container.innerHTML = reviewsCache
+    .map(
+      (review) => `
         <div class="card">
-            <h3>${r.activityTitle}</h3>
-            <p>⭐ ${r.rating}/5</p>
-            <p>${r.comment}</p>
-            <small>${new Date(r.createdAt).toLocaleDateString()}</small>
+          <h3>${escapeHtml(review.activityTitle)}</h3>
+          <p>Rating: ${escapeHtml(String(review.rating))}/5</p>
+          <p>${escapeHtml(review.comment)}</p>
+          <small>${new Date(review.createdAt).toLocaleDateString()}</small>
         </div>
-    `).join('');
+      `
+    )
+    .join("");
 }
 
-/* ================= Achievements ================= */
-async function loadAchievements() {
-    const container = document.getElementById('visited-list');
-    container.innerHTML = '<p>Loading...</p>';
+async function loadAchievements(skipRender = false) {
+  const res = await fetch("/api/achievements", { credentials: "include" });
+  achievementsCache = await res.json();
+  if (!skipRender) renderAchievements();
+}
 
-    const res = await fetch('/api/achievements', { credentials: 'include' });
-    const achievements = await res.json();
+function renderAchievements() {
+  const container = document.getElementById("visited-list");
+  if (!achievementsCache.length) {
+    container.innerHTML = '<p class="empty-state">No achievements available yet.</p>';
+    return;
+  }
 
-    if (!achievements.length) {
-        container.innerHTML = '<p>No achievements unlocked yet.</p>';
-        return;
+  container.innerHTML = achievementsCache
+    .map((achievement) => {
+      const progressText = `${achievement.progress}/${achievement.target}`;
+      const unlockedClass = achievement.unlocked ? "unlocked" : "locked";
+
+      return `
+        <div class="card achievement ${unlockedClass}">
+          <h3>${achievement.unlocked ? "Unlocked" : "In progress"}: ${escapeHtml(achievement.title)}</h3>
+          <p>${escapeHtml(achievement.description)}</p>
+          <p>Points: <strong>${escapeHtml(String(achievement.points))}</strong></p>
+          <small>Progress: ${escapeHtml(progressText)}${
+            achievement.unlocked && achievement.unlockedAt
+              ? ` � ${new Date(achievement.unlockedAt).toLocaleDateString()}`
+              : ""
+          }</small>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+async function loadSocialData() {
+  const [friendsRes, requestsRes] = await Promise.all([
+    fetch("/api/friends", { credentials: "include" }),
+    fetch("/api/friends/requests", { credentials: "include" })
+  ]);
+
+  socialState.friends = await friendsRes.json();
+  const requests = await requestsRes.json();
+  socialState.requestsReceived = requests.received || [];
+  socialState.requestsSent = requests.sent || [];
+
+  if (
+    socialState.activeFriendId &&
+    !socialState.friends.some((friend) => String(friend._id) === String(socialState.activeFriendId))
+  ) {
+    socialState.activeFriendId = null;
+    socialState.chatMessages = [];
+  }
+}
+
+async function loadAddFriendsTab() {
+  const container = document.getElementById("visited-list");
+  container.innerHTML = '<p class="empty-state">Loading friends...</p>';
+
+  try {
+    await loadSocialData();
+    renderAddFriendsTab();
+  } catch (err) {
+    console.error(err);
+    container.innerHTML = '<p class="empty-state">Could not load Add Friends section.</p>';
+  }
+}
+
+function renderAddFriendsTab() {
+  const container = document.getElementById("visited-list");
+  container.innerHTML = `
+    <section class="friends-hub single-column">
+      <div class="friends-column">
+        <div class="card friends-card">
+          <h3>Add Friends</h3>
+          <p>Search by username and send a friend request.</p>
+          <div class="friends-search-row">
+            <input id="friend-search-input" type="text" placeholder="Search username" aria-label="Search users">
+            <button id="friend-search-btn" type="button" class="see-more-btn">Search</button>
+          </div>
+          <div id="friend-search-results" class="friends-list"></div>
+        </div>
+
+        <div class="card friends-card">
+          <h3>Incoming Requests</h3>
+          <div id="requests-received" class="friends-list"></div>
+        </div>
+
+        <div class="card friends-card">
+          <h3>Sent Requests</h3>
+          <div id="requests-sent" class="friends-list"></div>
+        </div>
+
+        <div class="card friends-card">
+          <h3>Your Friends</h3>
+          <div id="friends-list" class="friends-list"></div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  renderFriendsSubsections(true);
+  bindAddFriendsEvents();
+}
+
+function bindAddFriendsEvents() {
+  const searchBtn = document.getElementById("friend-search-btn");
+  const searchInput = document.getElementById("friend-search-input");
+
+  if (searchBtn) {
+    searchBtn.addEventListener("click", async () => searchUsers());
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("keydown", async (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      await searchUsers();
+    });
+  }
+
+  bindFriendActionButtons();
+}
+
+function renderFriendsSubsections(includeOpenChat) {
+  const searchResultsEl = document.getElementById("friend-search-results");
+  const requestsReceivedEl = document.getElementById("requests-received");
+  const requestsSentEl = document.getElementById("requests-sent");
+  const friendsListEl = document.getElementById("friends-list");
+
+  if (searchResultsEl) {
+    searchResultsEl.innerHTML = socialState.searchResults.length
+      ? socialState.searchResults.map(renderSearchResult).join("")
+      : '<p class="empty-state">No search results yet.</p>';
+  }
+
+  if (requestsReceivedEl) {
+    requestsReceivedEl.innerHTML = socialState.requestsReceived.length
+      ? socialState.requestsReceived
+          .map(
+            (user) => `
+              <div class="friend-item">
+                <div>
+                  <strong>@${escapeHtml(user.username)}</strong>
+                  <p>${escapeHtml(user.location || "No location set")}</p>
+                </div>
+                <div class="friend-item-actions">
+                  <button data-friend-action="accept" data-user-id="${user._id}" class="friend-action-btn" type="button">Accept</button>
+                  <button data-friend-action="decline" data-user-id="${user._id}" class="friend-action-btn ghost" type="button">Decline</button>
+                </div>
+              </div>
+            `
+          )
+          .join("")
+      : '<p class="empty-state">No incoming requests.</p>';
+  }
+
+  if (requestsSentEl) {
+    requestsSentEl.innerHTML = socialState.requestsSent.length
+      ? socialState.requestsSent
+          .map(
+            (user) => `
+              <div class="friend-item">
+                <div>
+                  <strong>@${escapeHtml(user.username)}</strong>
+                  <p>Pending</p>
+                </div>
+              </div>
+            `
+          )
+          .join("")
+      : '<p class="empty-state">No sent requests.</p>';
+  }
+
+  if (friendsListEl) {
+    friendsListEl.innerHTML = socialState.friends.length
+      ? socialState.friends
+          .map(
+            (friend) => `
+              <div class="friend-item">
+                <div>
+                  <strong>@${escapeHtml(friend.username)}</strong>
+                  <p>${escapeHtml(friend.location || "No location set")}</p>
+                </div>
+                ${
+                  includeOpenChat
+                    ? `<button data-friend-action="open-chat" data-user-id="${friend._id}" class="friend-action-btn" type="button">Open chat</button>`
+                    : ""
+                }
+              </div>
+            `
+          )
+          .join("")
+      : '<p class="empty-state">You have no friends yet.</p>';
+  }
+}
+
+function renderSearchResult(user) {
+  const relationship = user.relationship || "none";
+
+  let actionMarkup = "";
+  if (relationship === "friend") {
+    actionMarkup = '<span class="friend-status">Friends</span>';
+  } else if (relationship === "request_sent") {
+    actionMarkup = '<span class="friend-status">Request sent</span>';
+  } else if (relationship === "request_received") {
+    actionMarkup = '<span class="friend-status">Sent you a request</span>';
+  } else {
+    actionMarkup = `<button data-friend-action="send" data-user-id="${user._id}" class="friend-action-btn" type="button">Add</button>`;
+  }
+
+  return `
+    <div class="friend-item">
+      <div>
+        <strong>@${escapeHtml(user.username)}</strong>
+        <p>${escapeHtml(user.location || "No location set")}</p>
+      </div>
+      <div class="friend-item-actions">${actionMarkup}</div>
+    </div>
+  `;
+}
+
+function bindFriendActionButtons() {
+  document.querySelectorAll("[data-friend-action]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const action = button.dataset.friendAction;
+      const userId = button.dataset.userId;
+
+      if (action === "send") {
+        await sendFriendRequest(userId);
+      } else if (action === "accept") {
+        await respondToFriendRequest(userId, "accept");
+      } else if (action === "decline") {
+        await respondToFriendRequest(userId, "decline");
+      } else if (action === "open-chat") {
+        socialState.activeFriendId = userId;
+        setActiveTab(4);
+      } else if (action === "select-chat-friend") {
+        socialState.activeFriendId = userId;
+        await loadChatMessages(userId);
+      }
+    });
+  });
+}
+
+async function searchUsers() {
+  const searchInput = document.getElementById("friend-search-input");
+  if (!searchInput) return;
+
+  const query = searchInput.value.trim();
+  if (query.length < 2) {
+    socialState.searchResults = [];
+    renderFriendsSubsections(true);
+    bindFriendActionButtons();
+    return;
+  }
+
+  const res = await fetch(`/api/users/search?q=${encodeURIComponent(query)}`, {
+    credentials: "include"
+  });
+
+  socialState.searchResults = await res.json();
+  renderFriendsSubsections(true);
+  bindFriendActionButtons();
+}
+
+async function sendFriendRequest(userId) {
+  const res = await fetch("/api/friends/request", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ targetUserId: userId })
+  });
+
+  if (!res.ok) {
+    const payload = await res.json().catch(() => ({}));
+    alert(payload.error || "Could not send friend request");
+    return;
+  }
+
+  await loadSocialData();
+  renderFriendsSubsections(true);
+  bindFriendActionButtons();
+}
+
+async function respondToFriendRequest(userId, action) {
+  const res = await fetch("/api/friends/respond", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fromUserId: userId, action })
+  });
+
+  if (!res.ok) {
+    const payload = await res.json().catch(() => ({}));
+    alert(payload.error || "Could not update friend request");
+    return;
+  }
+
+  await loadProfile();
+  await loadSocialData();
+  renderFriendsSubsections(true);
+  bindFriendActionButtons();
+}
+
+async function loadChatTab() {
+  const container = document.getElementById("visited-list");
+  container.innerHTML = '<p class="empty-state">Loading chat...</p>';
+
+  try {
+    await loadSocialData();
+
+    if (!socialState.friends.length) {
+      socialState.activeFriendId = null;
+      socialState.chatMessages = [];
+      renderChatTab();
+      return;
     }
 
-    container.innerHTML = achievements.map(a => `
-        <div class="card achievement">
-            <h3>🏆 ${a.title}</h3>
-            <h3>${a.description}</h3>
-            <small>${new Date(a.unlockedAt).toLocaleDateString()}</small>
-        </div>
-    `).join('');
+    if (!socialState.activeFriendId) {
+      socialState.activeFriendId = socialState.friends[0]._id;
+    }
+
+    await loadChatMessages(socialState.activeFriendId, false);
+    renderChatTab();
+  } catch (err) {
+    console.error(err);
+    container.innerHTML = '<p class="empty-state">Could not load chat.</p>';
+  }
 }
 
-/* ================= Settings ================= */
+function renderChatTab() {
+  const container = document.getElementById("visited-list");
+  const activeFriend = socialState.friends.find(
+    (friend) => String(friend._id) === String(socialState.activeFriendId)
+  );
+
+  container.innerHTML = `
+    <section class="friends-hub">
+      <div class="friends-column">
+        <div class="card friends-card">
+          <h3>Friends</h3>
+          <div id="chat-friends-list" class="friends-list"></div>
+        </div>
+      </div>
+
+      <div class="friends-column">
+        <div class="card friends-card chat-card">
+          <h3>${activeFriend ? `Chat with @${escapeHtml(activeFriend.username)}` : "Select a friend to chat"}</h3>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form ${activeFriend ? "" : "hidden"}">
+            <input id="chat-input" type="text" maxlength="1000" placeholder="Share tips about activities..." aria-label="Chat message">
+            <button type="submit" class="see-more-btn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const friendsEl = document.getElementById("chat-friends-list");
+  friendsEl.innerHTML = socialState.friends.length
+    ? socialState.friends
+        .map(
+          (friend) => `
+            <button
+              class="friend-item friend-select-btn ${
+                String(friend._id) === String(socialState.activeFriendId) ? "active" : ""
+              }"
+              data-friend-action="select-chat-friend"
+              data-user-id="${friend._id}"
+              type="button"
+            >
+              <div>
+                <strong>@${escapeHtml(friend.username)}</strong>
+                <p>${escapeHtml(friend.location || "No location set")}</p>
+              </div>
+            </button>
+          `
+        )
+        .join("")
+    : '<p class="empty-state">No friends available.</p>';
+
+  renderChatMessages();
+
+  const chatForm = document.getElementById("chat-form");
+  if (chatForm) {
+    chatForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await sendChatMessage();
+    });
+  }
+
+  bindFriendActionButtons();
+}
+
+async function loadChatMessages(friendId, reRender = true) {
+  const res = await fetch(`/api/chats/${friendId}`, {
+    credentials: "include"
+  });
+
+  if (!res.ok) {
+    const payload = await res.json().catch(() => ({}));
+    alert(payload.error || "Could not load chat");
+    return;
+  }
+
+  const data = await res.json();
+  socialState.chatMessages = data.messages || [];
+
+  if (reRender) {
+    renderChatTab();
+  }
+}
+
+function renderChatMessages() {
+  const chatMessagesEl = document.getElementById("chat-messages");
+  if (!chatMessagesEl) return;
+
+  if (!socialState.activeFriendId) {
+    chatMessagesEl.innerHTML = '<p class="empty-state">Choose a friend to start chatting.</p>';
+    return;
+  }
+
+  if (!socialState.chatMessages.length) {
+    chatMessagesEl.innerHTML = '<p class="empty-state">No messages yet. Say hello and share your latest activity.</p>';
+    return;
+  }
+
+  chatMessagesEl.innerHTML = socialState.chatMessages
+    .map((message) => {
+      const mine = String(message.sender) === String(currentUser._id);
+
+      return `
+        <div class="chat-bubble ${mine ? "mine" : "theirs"}">
+          <p>${escapeHtml(message.text)}</p>
+          <small>${formatShortDate(message.createdAt)}</small>
+        </div>
+      `;
+    })
+    .join("");
+
+  chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+}
+
+async function sendChatMessage() {
+  const chatInput = document.getElementById("chat-input");
+  if (!chatInput || !socialState.activeFriendId) return;
+
+  const text = chatInput.value.trim();
+  if (!text) return;
+
+  const res = await fetch(`/api/chats/${socialState.activeFriendId}`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  });
+
+  if (!res.ok) {
+    const payload = await res.json().catch(() => ({}));
+    alert(payload.error || "Could not send message");
+    return;
+  }
+
+  const message = await res.json();
+  socialState.chatMessages.push(message);
+  chatInput.value = "";
+  renderChatMessages();
+}
+
 function loadSettings() {
-    const container = document.getElementById('visited-list');
+  const container = document.getElementById("visited-list");
+  const darkModeChecked = typeof window.getTheme === "function" && window.getTheme() === "dark";
 
-    container.innerHTML = `
-        <div class="card">
-            <h3>Settings</h3>
-            <label><input type="checkbox"> Email Notifications</label><br>
-            <label><input type="checkbox"> Public Profile</label><br>
-            <label><input type="checkbox"> Dark Mode</label><br><br>
-            <button onclick="alert('Settings saved (demo)')">Save</button>
-        </div>
-    `;
+  container.innerHTML = `
+    <div class="card">
+      <h3>Settings</h3>
+      <label class="settings-row">
+        <span>Dark mode</span>
+        <input id="dark-mode-toggle" type="checkbox" ${darkModeChecked ? "checked" : ""}>
+      </label>
+      <small>Dark mode applies across the application.</small>
+    </div>
+  `;
+
+  const toggle = document.getElementById("dark-mode-toggle");
+  if (toggle) {
+    toggle.addEventListener("change", () => {
+      if (typeof window.setTheme === "function") {
+        window.setTheme(toggle.checked ? "dark" : "light");
+      }
+    });
+  }
+}
+
+function setupEditProfileModal() {
+  const modal = document.getElementById("editModal");
+  const openBtn = document.getElementById("editProfileBtn");
+  const closeBtn = modal.querySelector(".close");
+  const form = document.getElementById("editProfileForm");
+
+  openBtn.addEventListener("click", () => {
+    modal.style.display = "block";
+  });
+
+  closeBtn.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  window.addEventListener("click", (event) => {
+    if (event.target === modal) {
+      modal.style.display = "none";
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(form);
+    const payload = {
+      fullname: (formData.get("fullname") || "").toString().trim(),
+      email: (formData.get("email") || "").toString().trim(),
+      age: Number(formData.get("age")),
+      location: (formData.get("location") || "").toString().trim(),
+      bio: (formData.get("bio") || "").toString().trim()
+    };
+
+    const saveButton = form.querySelector('button[type="submit"]');
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+      const res = await fetch("/api/update-profile", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errorPayload = await res.json().catch(() => ({}));
+        throw new Error(errorPayload.error || "Failed to update profile");
+      }
+
+      modal.style.display = "none";
+      await loadProfile();
+      setActiveTab(0);
+    } catch (err) {
+      alert(err.message || "Could not update profile");
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save Changes";
+    }
+  });
+}
+
+function populateEditForm(user) {
+  const form = document.getElementById("editProfileForm");
+  form.fullname.value = user.fullname || "";
+  form.email.value = user.email || "";
+  form.age.value = user.age || "";
+  form.location.value = user.location || "";
+  form.bio.value = user.bio || "";
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatShortDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
 }
