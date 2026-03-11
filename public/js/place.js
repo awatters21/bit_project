@@ -13,6 +13,8 @@ let currentPlace = null;
 let savedIDs = [];
 let loggedInUsername = "";
 
+const saveListModal = new window.SaveListModal();
+
 /* -------------------------------
    DOM elements
 -------------------------------- */
@@ -23,29 +25,29 @@ const reviewForm = document.getElementById("review-form");
 const nameField = document.getElementById("review-name");
 
 /* -------------------------------
-   Load saved IDs first
+   Load saved IDs
 -------------------------------- */
 fetch("/api/saved/ids")
-  .then(res => res.json())
-  .then(ids => {
+  .then((res) => res.json())
+  .then((ids) => {
     savedIDs = ids;
     loadPlace();
   });
 
 /* -------------------------------
-   Load logged-in user info
+   Load logged in user
 -------------------------------- */
 document.addEventListener("DOMContentLoaded", () => {
   if (!nameField) return;
 
   fetch("/api/profile")
-    .then(res => res.json())
-    .then(user => {
+    .then((res) => res.json())
+    .then((user) => {
       loggedInUsername = user.username || "";
       nameField.value = loggedInUsername;
-      nameField.readOnly = true; // prevent editing
+      nameField.readOnly = true;
     })
-    .catch(err => console.error("Failed to load profile", err));
+    .catch((err) => console.error("Failed to load profile", err));
 });
 
 /* -------------------------------
@@ -53,13 +55,13 @@ document.addEventListener("DOMContentLoaded", () => {
 -------------------------------- */
 function loadPlace() {
   fetch("/api/places")
-    .then(res => res.json())
-    .then(places => {
-      currentPlace = places.find(p => p._id === placeId);
+    .then((res) => res.json())
+    .then((places) => {
+      currentPlace = places.find((p) => p._id === placeId);
       if (!currentPlace) throw new Error("Place not found");
       renderPlace(currentPlace);
     })
-    .catch(err => {
+    .catch((err) => {
       console.error(err);
       document.body.innerHTML = "<p>Error loading place.</p>";
     });
@@ -77,62 +79,55 @@ function renderPlace(place) {
   document.getElementById("place-location").textContent = place.location;
   document.getElementById("place-location-full").textContent = place.location;
 
-  document.getElementById("place-rating").textContent = `★ ${place.rating || "4.8"}`;
+  document.getElementById("place-rating").textContent = `Rating ${place.rating || "4.8"}`;
   document.getElementById("place-distance").textContent = place.distance || "2.1km away";
 
-  document.getElementById("place-duration").textContent = place.duration || "1–2 hours";
-  document.getElementById("place-difficulty").textContent =
-    `${place.difficulty || "Easy"} · ${place.ageGroup || "All Ages"}`;
+  document.getElementById("place-duration").textContent = place.duration || "1-2 hours";
+  document.getElementById("place-difficulty").textContent = `${place.difficulty || "Easy"} � ${place.ageGroup || "All Ages"}`;
 
-  document.getElementById("place-price").textContent =
-    place.price ? `£${place.price}` : "Free";
+  document.getElementById("place-price").textContent = place.price ? `�${place.price}` : "Free";
 
-  /* Highlights */
   const highlights = document.getElementById("place-highlights");
   highlights.innerHTML = "";
-  (place.highlights || []).forEach(item => {
+
+  (place.highlights || []).forEach((item) => {
     const li = document.createElement("li");
     li.textContent = item;
     highlights.appendChild(li);
   });
 
-  /* Bookmark setup */
   const saveBtn = document.getElementById("save-btn");
   saveBtn.dataset.id = place._id;
-  if (savedIDs.includes(place._id)) saveBtn.classList.add("saved");
+  saveBtn.classList.toggle("saved", savedIDs.includes(place._id));
+
   saveRecentlyViewed(place);
 }
 
 /* -------------------------------
-   Toggle save / unsave (bookmark)
+   Bookmark click -> open modal
 -------------------------------- */
-document.addEventListener("click", async (e) => {
-  if (!e.target.classList.contains("bookmark-btn")) return;
+document.addEventListener("click", (e) => {
+  const saveBtn = e.target.closest("#save-btn");
+  if (!saveBtn) return;
 
   e.preventDefault();
   e.stopPropagation();
 
-  const btn = e.target;
-  const placeId = btn.dataset.id;
-
-  const res = await fetch("/api/saved/toggle", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ placeId })
+  saveListModal.open({
+    placeId: saveBtn.dataset.id,
+    triggerEl: saveBtn,
+    onSavedChange: ({ saved }) => {
+      saveBtn.classList.toggle("saved", saved);
+    }
   });
-
-  if (!res.ok) return;
-
-  const { saved } = await res.json();
-  btn.classList.toggle("saved", saved);
 });
 
 /* -------------------------------
    Tabs (Overview / Reviews)
 -------------------------------- */
-tabButtons.forEach(btn => {
+tabButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
-    tabButtons.forEach(b => b.classList.remove("active"));
+    tabButtons.forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
 
     if (btn.textContent === "Overview") {
@@ -145,6 +140,10 @@ tabButtons.forEach(btn => {
     }
   });
 });
+
+/* -------------------------------
+   Save recently viewed
+-------------------------------- */
 async function saveRecentlyViewed(place) {
   try {
     await fetch("/api/add-recently-viewed", {
@@ -163,12 +162,12 @@ async function saveRecentlyViewed(place) {
 }
 
 /* -------------------------------
-   Load reviews for this place
+   Load reviews
 -------------------------------- */
 function loadReviews() {
   fetch(`/api/places/${placeId}/reviews`)
-    .then(res => res.json())
-    .then(reviews => {
+    .then((res) => res.json())
+    .then((reviews) => {
       const container = document.getElementById("reviews-container");
       container.innerHTML = "";
 
@@ -177,20 +176,18 @@ function loadReviews() {
         return;
       }
 
-      reviews.forEach(r => {
+      reviews.forEach((r) => {
         const div = document.createElement("div");
         div.className = "review-card";
-
         div.innerHTML = `
           <strong>${r.name}</strong>
-          <span>★ ${r.rating}</span>
+          <span>Rating ${r.rating}</span>
           <p>${r.comment}</p>
         `;
-
         container.appendChild(div);
       });
     })
-    .catch(err => console.error("Failed to load reviews", err));
+    .catch((err) => console.error("Failed to load reviews", err));
 }
 
 /* -------------------------------
@@ -208,7 +205,6 @@ if (reviewForm) {
       return;
     }
 
-    // 1️⃣ Save review to place
     const res = await fetch(`/api/places/${placeId}/reviews`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -223,6 +219,7 @@ if (reviewForm) {
       alert("Failed to post review");
       return;
     }
+
     await fetch("/api/add-review-to-user", {
       method: "POST",
       credentials: "include",
@@ -239,4 +236,7 @@ if (reviewForm) {
     loadReviews();
   });
 }
+
+
+
 

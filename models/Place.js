@@ -27,7 +27,7 @@ const PlaceSchema = new mongoose.Schema({
   duration: String,
   distance: String,
   difficulty: String,
-  ageGroup: String
+  ageGroup: String,
 });
 
 PlaceSchema.index({ geo: '2dsphere' });

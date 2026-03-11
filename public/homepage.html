@@ -8,10 +8,13 @@
 <!--    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>-->
 <!--    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">-->
     <link rel="stylesheet" href="style.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div id="main-content" tabindex="-1"></div>
 <!-- Navigation Bar -->
-<nav class="navbar tm-top-bar">
+<nav class="navbar tm-top-bar" aria-label="Primary">
         <a class="navbar-brand" href=""><img src="img/ExploreNI_logo.png" width="150px" height="auto"></a>
         <ul class="navbar-nav">
             <li class="nav-item"><a class="nav-link active" href="homepage.html">Home</a></li>
@@ -38,7 +41,7 @@
         <div class="tm-section-pad">
             <h1 class="tm-section-title">exploreNI</h1>
             <p class="tm-section-subtitle">Create adventure alongside friends <br> and family with ease</p>
-            <a class="tm-btn-white-bordered">Explore -> </a>
+            <a class="tm-btn-white-bordered" href="results.html">Explore -> </a>
         </div>
 </section>
 
@@ -53,14 +56,14 @@
         <div class="search-row">
             <div class="search-input small-input">
                 <span class="icon"> Search </span>
-                <input type="text" id="searchInput" placeholder="Search walks,activities...">
+                <input type="text" id="searchInput" placeholder="Search walks,activities..." aria-label="Activity search">
             </div>
 
         </div>
         <!-- location searchbar -->
         <div class="location-input small-input">
                 <span class="icon">Location</span>
-                <input type="text" id="locationInput" placeholder="Location" />
+                <input type="text" id="locationInput" placeholder="Location" aria-label="Location search" />
             </div>
 
         <div class="filter-top">
@@ -126,7 +129,7 @@
                 <div class ="card-bottom">
                     <h3 class="tm-article-title-1">Nature & Trails</h3>
                     <p>Explore the many trails and walks that are local to you at just the click of a button.</p>
-                    <a class="tm-btn-white-bordered">Explore</a>
+                    <a class="tm-btn-white-bordered" href="results.html">Explore</a>
                 </div>
 
             </div>
@@ -139,7 +142,7 @@
                 <div class ="card-bottom">
                     <h3 class="tm-article-title-1">Indoor Recreation</h3>
                     <p>Explore many indoor recreation activities that can be enjoyed among friends and family </p>
-                    <a class="tm-btn-white-bordered">Explore</a>
+                    <a class="tm-btn-white-bordered" href="results.html">Explore</a>
                 </div>
             </div>
             <div class="tm-article tm-bg-white-shadow" style="max-width:300px;">
@@ -151,7 +154,7 @@
                     <div class ="card-bottom">
                         <h3 class="tm-article-title-1">For Everyone</h3>
                         <p>There are many local activities that are fit to be enjoyed by family of all ages</p>
-                        <a class="tm-btn-white-bordered">Explore</a>
+                        <a class="tm-btn-white-bordered" href="results.html">Explore</a>
                     </div>
                 </div>
             </div>
@@ -213,3 +216,11 @@
 </footer>
 </body>
 </html>
+
+
+
+
+
+
+
+

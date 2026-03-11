@@ -8,10 +8,13 @@
     <!--    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>-->
     <!--    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">-->
     <link rel="stylesheet" href="style.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div id="main-content" tabindex="-1"></div>
 <!-- Navigation Bar -->
-<nav class="navbar tm-top-bar">
+<nav class="navbar tm-top-bar" aria-label="Primary">
     <a class="navbar-brand" href=""><img src="img/ExploreNI_logo.png" width="150px" height="auto"></a>
     <ul class="navbar-nav">
         <li class="nav-item"><a class="nav-link" href="homepage.html">Home</a></li>
@@ -31,11 +34,11 @@
             navbar.style.backgroundColor = 'rgba(255,255,255,1)';}
     });
 </script>
-<a href="results.html" class="tm-btn-white-bordered">← Back </a>
+<a href="results.html" class="back-home place-back-link">Back to explore</a>
 
 <section class="place-hero">
     <img id="place-image" alt="">
-    <button id="save-btn" class="bookmark-btn"></button>
+    <button id="save-btn" class="bookmark-btn" aria-label="Save activity"></button>
 
     <div class="hero-content">
         <span id="place-category" class="badge"></span>
@@ -99,6 +102,7 @@
     </div>
 </section>
 
+<script src="js/saveListModal.js"></script>
 <script src="js/place.js"></script>
 </body>
 <!-- footer section -->
@@ -145,3 +149,13 @@
     </div>
 </footer>
 </html>
+
+
+
+
+
+
+
+
+
+

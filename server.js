@@ -7,9 +7,196 @@ const bcrypt = require('bcrypt');
 
 const User = require('./models/User');
 const Place = require('./models/Place');
+const Conversation = require('./models/Conversation');
 
 const app = express();
+const ACHIEVEMENT_DEFINITIONS = [
+  {
+    key: "first_save",
+    title: "First Save",
+    description: "Save your first activity.",
+    points: 50,
+    progress: (user) => user.savedPlaces.length,
+    target: 1
+  },
+  {
+    key: "saved_collector",
+    title: "Saved Collector",
+    description: "Save 10 activities.",
+    points: 150,
+    progress: (user) => user.savedPlaces.length,
+    target: 10
+  },
+  {
+    key: "list_builder",
+    title: "List Builder",
+    description: "Create 3 custom saved lists.",
+    points: 75,
+    progress: (user) => user.lists.length,
+    target: 3
+  },
+  {
+    key: "first_review",
+    title: "First Review",
+    description: "Write your first review.",
+    points: 80,
+    progress: (user) => user.reviews.length,
+    target: 1
+  },
+  {
+    key: "review_regular",
+    title: "Review Regular",
+    description: "Write 5 reviews.",
+    points: 180,
+    progress: (user) => user.reviews.length,
+    target: 5
+  },
+  {
+    key: "review_expert",
+    title: "Review Expert",
+    description: "Write 10 reviews.",
+    points: 300,
+    progress: (user) => user.reviews.length,
+    target: 10
+  },
+  {
+    key: "explorer",
+    title: "Explorer",
+    description: "View 10 different activities.",
+    points: 120,
+    progress: (user) => user.recentlyViewed.length,
+    target: 10
+  }
+];
 
+function normalizeUserData(user) {
+  if (!Array.isArray(user.savedPlaces)) user.savedPlaces = [];
+  if (!Array.isArray(user.lists)) user.lists = [];
+  if (!Array.isArray(user.reviews)) user.reviews = [];
+  if (!Array.isArray(user.recentlyViewed)) user.recentlyViewed = [];
+  if (!Array.isArray(user.achievements)) user.achievements = [];
+  if (!Array.isArray(user.friends)) user.friends = [];
+  if (!Array.isArray(user.friendRequestsReceived)) user.friendRequestsReceived = [];
+  if (!Array.isArray(user.friendRequestsSent)) user.friendRequestsSent = [];
+}
+
+function buildAchievements(user) {
+  normalizeUserData(user);
+
+  const unlockedMap = new Map(
+    user.achievements
+      .filter((a) => a && (a.key || a.title))
+      .map((a) => [a.key || a.title, a])
+  );
+
+  return ACHIEVEMENT_DEFINITIONS.map((def) => {
+    const progressValue = Number(def.progress(user)) || 0;
+    const unlocked = progressValue >= def.target;
+    const existing = unlockedMap.get(def.key) || null;
+
+    return {
+      key: def.key,
+      title: def.title,
+      description: def.description,
+      points: def.points,
+      target: def.target,
+      progress: Math.min(progressValue, def.target),
+      unlocked,
+      unlockedAt: existing ? existing.unlockedAt : null
+    };
+  });
+}
+
+async function syncUserAchievements(user) {
+  normalizeUserData(user);
+
+  const computed = buildAchievements(user);
+  const existingKeys = new Set(
+    user.achievements
+      .filter((a) => a && (a.key || a.title))
+      .map((a) => a.key || a.title)
+  );
+
+  let changed = false;
+
+  computed.forEach((achievement) => {
+    if (achievement.unlocked && !existingKeys.has(achievement.key)) {
+      user.achievements.push({
+        key: achievement.key,
+        title: achievement.title,
+        description: achievement.description,
+        points: achievement.points,
+        unlockedAt: new Date()
+      });
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    await user.save();
+  }
+
+  return buildAchievements(user);
+}
+
+function calculatePoints(achievements) {
+  return achievements
+    .filter((a) => a.unlocked)
+    .reduce((total, achievement) => total + (achievement.points || 0), 0);
+}
+
+function resolveListName(user, listId) {
+  if (!listId) return "Saved";
+  const list = (user.lists || []).find((l) => String(l._id) === String(listId));
+  if (list && list.name) return list.name;
+
+  const listIdAsString = String(listId);
+  const looksLikeObjectId = /^[a-f\d]{24}$/i.test(listIdAsString);
+  return looksLikeObjectId ? "Saved" : listIdAsString;
+}
+
+function sanitizeText(value) {
+  return String(value || "").trim();
+}
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function uniqueObjectIds(ids) {
+  return [...new Set(ids.map((id) => String(id)))];
+}
+
+function userPublicView(user) {
+  return {
+    _id: String(user._id),
+    username: user.username,
+    fullname: user.fullname || "",
+    location: user.location || "",
+    bio: user.bio || ""
+  };
+}
+
+function areFriends(userA, userBId) {
+  return (userA.friends || []).some((friendId) => String(friendId) === String(userBId));
+}
+
+async function getOrCreateConversation(userIdA, userIdB) {
+  const ids = uniqueObjectIds([userIdA, userIdB]);
+  if (ids.length !== 2) {
+    throw new Error("A conversation requires two unique participants");
+  }
+
+  let conversation = await Conversation.findOne({ participants: { $all: ids, $size: 2 } });
+  if (!conversation) {
+    conversation = await Conversation.create({
+      participants: ids,
+      messages: []
+    });
+  }
+
+  return conversation;
+}
 /* ================= Middleware ================= */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -109,17 +296,28 @@ app.get('/api/me', async (req, res) => {
     const userId = req.session.userId;
     if (!userId) return res.status(401).json({ error: 'Not logged in' });
 
-    const user = await User.findById(userId).select('-password').lean();
+    const user = await User.findById(userId).select('-password');
     if (!user) return res.status(404).json({ error: 'User not found' });
 
+    const achievements = await syncUserAchievements(user);
+    const points = calculatePoints(achievements);
+
     res.json({
+      _id: String(user._id),
       username: user.username || '',
       fullname: user.fullname || '',
       email: user.email || '',
       age: user.age || '',
       location: user.location || '',
       bio: user.bio || '',
-      memberSince: user.createdAt || ''
+      memberSince: user.createdAt || '',
+      stats: {
+        completed: (user.recentlyViewed || []).length,
+        saved: (user.savedPlaces || []).length,
+        reviews: (user.reviews || []).length,
+        points,
+        friends: (user.friends || []).length
+      }
     });
   } catch (err) {
     console.error('Fetch profile error:', err);
@@ -176,45 +374,83 @@ app.get('/map', (req, res) => {
 });
 
 // Place saved/unsaved toggle
-
 app.post("/api/saved/toggle", async (req, res) => {
+  const { placeId, listId } = req.body;
+
   if (!req.session.userId) {
     return res.status(401).json({ error: "Not logged in" });
   }
 
-  const { placeId } = req.body;
-  const user = await User.findById(req.session.userId);
-
-  const index = user.savedPlaces.indexOf(placeId);
-
-  if (index === -1) {
-    user.savedPlaces.push(placeId);
-    await user.save();
-    return res.json({ saved: true });
-  } else {
-    user.savedPlaces.splice(index, 1);
-    await user.save();
-    return res.json({ saved: false });
+  if (!placeId || !listId) {
+    return res.status(400).json({ error: "placeId and listId are required" });
   }
+
+  const user = await User.findById(req.session.userId);
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  const existing = user.savedPlaces.find(
+    (p) => String(p.place) === String(placeId)
+  );
+
+  if (existing && String(existing.listId) === String(listId)) {
+    user.savedPlaces = user.savedPlaces.filter(
+      (p) => String(p.place) !== String(placeId)
+    );
+    await user.save();
+    return res.json({ saved: false, listId: null });
+  }
+
+  if (existing) {
+    existing.listId = String(listId);
+    await user.save();
+    return res.json({ saved: true, listId: String(listId) });
+  }
+
+  user.savedPlaces.push({
+    place: placeId,
+    listId: String(listId)
+  });
+
+  await user.save();
+  return res.json({ saved: true, listId: String(listId) });
 });
 
 // get saved places
 
 app.get("/api/saved", async (req, res) => {
+
   if (!req.session.userId) return res.json([]);
 
-  const user = await User.findById(req.session.userId)
-    .populate("savedPlaces");
+  const listId = req.query.list;
 
-  res.json(user.savedPlaces);
+  const user = await User.findById(req.session.userId)
+    .populate("savedPlaces.place");
+
+  let saved = user.savedPlaces;
+
+  if (listId && listId !== "all") {
+    saved = saved.filter(item => item.listId === listId);
+  }
+
+  const places = saved.map(item => item.place);
+
+  res.json(places);
+
 });
 
 // get saved id's
 app.get("/api/saved/ids", async (req, res) => {
+
   if (!req.session.userId) return res.json([]);
 
   const user = await User.findById(req.session.userId);
-  res.json(user.savedPlaces.map(id => id.toString()));
+
+  const ids = user.savedPlaces.map(p => String(p.place));
+
+  res.json(ids);
+
 });
 
 // Get logged-in user profile (for frontend username display)
@@ -354,40 +590,398 @@ app.post("/api/add-review-to-user", async (req, res) => {
       createdAt: new Date()
     });
 
-    if (user.reviews.length === 1) {
-      user.achievements.push({
-        title: "First Review!",
-        description: "You left your first review 🎉",
-        unlockedAt: new Date()
-      });
-    }
-
-    if (user.reviews.length === 5) {
-      user.achievements.push({
-        title: "Explorer Reviewer",
-        description: "Left 5 reviews!",
-        unlockedAt: new Date()
-      });
-    }
-
-    await user.save();
+    await syncUserAchievements(user);
 
     res.json({ success: true });
-
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
   }
 });
-//achievements route
+// achievements route
 app.get('/api/achievements', async (req, res) => {
-    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
 
-    try {
-        const user = await User.findById(req.session.userId);
-        res.json(user.achievements || []);
-    } catch (err) {
-        res.status(500).json({ error: 'Server error' });
-    }
+  try {
+    const user = await User.findById(req.session.userId);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const achievements = await syncUserAchievements(user);
+    res.json(achievements);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
 });
+
+
+/* ================= Social: Friends + Chat ================= */
+app.get('/api/users/search', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+  try {
+    const query = sanitizeText(req.query.q);
+    if (query.length < 2) return res.json([]);
+
+    const currentUser = await User.findById(req.session.userId).select('friends friendRequestsReceived friendRequestsSent');
+    if (!currentUser) return res.status(404).json({ error: 'User not found' });
+
+    const users = await User.find({
+      _id: { $ne: req.session.userId },
+      username: { $regex: escapeRegex(query), $options: 'i' }
+    })
+      .select('username fullname location bio')
+      .limit(10)
+      .lean();
+
+    const friendsSet = new Set((currentUser.friends || []).map((id) => String(id)));
+    const receivedSet = new Set((currentUser.friendRequestsReceived || []).map((id) => String(id)));
+    const sentSet = new Set((currentUser.friendRequestsSent || []).map((id) => String(id)));
+
+    const results = users.map((user) => {
+      const userId = String(user._id);
+      let relationship = 'none';
+      if (friendsSet.has(userId)) relationship = 'friend';
+      else if (sentSet.has(userId)) relationship = 'request_sent';
+      else if (receivedSet.has(userId)) relationship = 'request_received';
+
+      return {
+        ...userPublicView(user),
+        relationship
+      };
+    });
+
+    res.json(results);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to search users' });
+  }
+});
+
+app.post('/api/friends/request', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+  try {
+    const targetUserId = sanitizeText(req.body.targetUserId);
+    if (!targetUserId) return res.status(400).json({ error: 'targetUserId is required' });
+
+    if (String(req.session.userId) === String(targetUserId)) {
+      return res.status(400).json({ error: 'You cannot send a request to yourself' });
+    }
+
+    const [fromUser, toUser] = await Promise.all([
+      User.findById(req.session.userId),
+      User.findById(targetUserId)
+    ]);
+
+    if (!fromUser || !toUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    normalizeUserData(fromUser);
+    normalizeUserData(toUser);
+
+    if (areFriends(fromUser, toUser._id)) {
+      return res.status(400).json({ error: 'You are already friends' });
+    }
+
+    const alreadySent = fromUser.friendRequestsSent.some((id) => String(id) === String(toUser._id));
+    if (alreadySent) {
+      return res.status(400).json({ error: 'Friend request already sent' });
+    }
+
+    const inboundExists = fromUser.friendRequestsReceived.some((id) => String(id) === String(toUser._id));
+    if (inboundExists) {
+      return res.status(400).json({ error: 'This user has already sent you a request' });
+    }
+
+    fromUser.friendRequestsSent.push(toUser._id);
+    toUser.friendRequestsReceived.push(fromUser._id);
+
+    await Promise.all([fromUser.save(), toUser.save()]);
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not send friend request' });
+  }
+});
+
+app.get('/api/friends/requests', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+  try {
+    const user = await User.findById(req.session.userId)
+      .populate('friendRequestsReceived', 'username fullname location bio')
+      .populate('friendRequestsSent', 'username fullname location bio');
+
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    res.json({
+      received: (user.friendRequestsReceived || []).map(userPublicView),
+      sent: (user.friendRequestsSent || []).map(userPublicView)
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not load friend requests' });
+  }
+});
+
+app.post('/api/friends/respond', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+  try {
+    const fromUserId = sanitizeText(req.body.fromUserId);
+    const action = sanitizeText(req.body.action);
+
+    if (!fromUserId || !['accept', 'decline'].includes(action)) {
+      return res.status(400).json({ error: 'fromUserId and valid action are required' });
+    }
+
+    const [currentUser, fromUser] = await Promise.all([
+      User.findById(req.session.userId),
+      User.findById(fromUserId)
+    ]);
+
+    if (!currentUser || !fromUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    normalizeUserData(currentUser);
+    normalizeUserData(fromUser);
+
+    const hadRequest = currentUser.friendRequestsReceived.some((id) => String(id) === String(fromUser._id));
+    if (!hadRequest) {
+      return res.status(400).json({ error: 'Friend request not found' });
+    }
+
+    currentUser.friendRequestsReceived = currentUser.friendRequestsReceived.filter(
+      (id) => String(id) !== String(fromUser._id)
+    );
+    fromUser.friendRequestsSent = fromUser.friendRequestsSent.filter(
+      (id) => String(id) !== String(currentUser._id)
+    );
+
+    if (action === 'accept') {
+      if (!areFriends(currentUser, fromUser._id)) currentUser.friends.push(fromUser._id);
+      if (!areFriends(fromUser, currentUser._id)) fromUser.friends.push(currentUser._id);
+    }
+
+    await Promise.all([currentUser.save(), fromUser.save()]);
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not respond to request' });
+  }
+});
+
+app.get('/api/friends', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+  try {
+    const user = await User.findById(req.session.userId).populate('friends', 'username fullname location bio');
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    res.json((user.friends || []).map(userPublicView));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not load friends' });
+  }
+});
+
+app.get('/api/chats/:friendId', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+  try {
+    const friendId = sanitizeText(req.params.friendId);
+    const currentUser = await User.findById(req.session.userId);
+    if (!currentUser) return res.status(404).json({ error: 'User not found' });
+
+    if (!areFriends(currentUser, friendId)) {
+      return res.status(403).json({ error: 'You can only chat with friends' });
+    }
+
+    const conversation = await getOrCreateConversation(currentUser._id, friendId);
+
+    const sortedMessages = (conversation.messages || [])
+      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+      .map((message) => ({
+        sender: String(message.sender),
+        text: message.text,
+        createdAt: message.createdAt
+      }));
+
+    res.json({
+      conversationId: String(conversation._id),
+      messages: sortedMessages
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not load chat messages' });
+  }
+});
+
+app.post('/api/chats/:friendId', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+
+  try {
+    const friendId = sanitizeText(req.params.friendId);
+    const text = sanitizeText(req.body.text);
+
+    if (!text) return res.status(400).json({ error: 'Message text is required' });
+
+    const currentUser = await User.findById(req.session.userId);
+    if (!currentUser) return res.status(404).json({ error: 'User not found' });
+
+    if (!areFriends(currentUser, friendId)) {
+      return res.status(403).json({ error: 'You can only chat with friends' });
+    }
+
+    const conversation = await getOrCreateConversation(currentUser._id, friendId);
+
+    conversation.messages.push({
+      sender: currentUser._id,
+      text,
+      createdAt: new Date()
+    });
+
+    await conversation.save();
+
+    const latest = conversation.messages[conversation.messages.length - 1];
+    res.json({
+      sender: String(latest.sender),
+      text: latest.text,
+      createdAt: latest.createdAt
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not send message' });
+  }
+});
+//get lists route
+app.get("/api/lists", async (req, res) => {
+
+  const user = await User.findById(req.session.userId);
+
+  if (!user || !user.lists) {
+    return res.json([]);
+  }
+
+  res.json(user.lists);
+
+});
+
+//create list route
+app.post("/api/lists", async (req, res) => {
+
+  const { name } = req.body;
+
+  const user = await User.findById(req.session.userId);
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  // Ensure lists array exists
+  if (!user.lists) {
+    user.lists = [];
+  }
+
+  const newList = {
+    _id: new mongoose.Types.ObjectId(),
+    name
+  };
+
+  user.lists.push(newList);
+
+  await user.save();
+
+  res.json(newList);
+
+});
+
+/*saved groups*/
+app.get("/api/saved/grouped", async (req, res) => {
+  if (!req.session.userId) return res.json({});
+
+  const user = await User.findById(req.session.userId).populate("savedPlaces.place");
+  if (!user) return res.json({});
+
+  const grouped = {};
+
+  user.savedPlaces.forEach((item) => {
+    if (!item.place) return;
+
+    const listTitle = resolveListName(user, item.listId);
+
+    if (!grouped[listTitle]) {
+      grouped[listTitle] = [];
+    }
+
+    grouped[listTitle].push(item.place);
+  });
+
+  res.json(grouped);
+});
+
+/* delete saved list */
+app.delete("/api/lists/:id", async (req,res)=>{
+
+const user = await User.findById(req.session.userId);
+
+user.lists = user.lists.filter(
+list => String(list._id) !== req.params.id
+);
+
+// remove saved places belonging to this list
+user.savedPlaces = user.savedPlaces.filter(
+p => String(p.listId) !== req.params.id
+);
+
+await user.save();
+
+res.json({success:true});
+
+});
+app.get("/api/saved/list/:placeId", async (req,res)=>{
+
+if(!req.session.userId){
+return res.json({});
+}
+
+const user = await User.findById(req.session.userId);
+
+const item = user.savedPlaces.find(
+p => String(p.place) === req.params.placeId
+);
+
+if(!item){
+return res.json({});
+}
+
+res.json({
+listId: item.listId
+});
+
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

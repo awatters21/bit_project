@@ -1,35 +1,239 @@
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
+(function () {
+  const map = new maplibregl.Map({
+    container: "map",
+    style: "https://api.maptiler.com/maps/outdoor/style.json?key=hA0jSI2CHGXJHjooWumw",
+    center: [-6.5, 54.6],
+    zoom: 7
+  });
 
-const map = new maplibregl.Map({
-  container: 'map',
-  style: 'https://demotiles.maplibre.org/style.json',
-  center: [-6.9, 54.7],
-  zoom: 8
-});
+  const sidebar = document.getElementById("sidebar");
+  const sidebarContent = document.getElementById("sidebar-content");
+  const closeSidebar = document.getElementById("close-sidebar");
+  const searchInput = document.getElementById("search-input");
+  const searchBtn = document.getElementById("search-btn");
+  const searchResults = document.getElementById("search-results");
 
-map.addControl(new maplibregl.NavigationControl());
+  const saveListModal = new window.SaveListModal();
 
-map.on('load', async () => {
-  try {
-    const response = await fetch('/api/places');
-    const places = await response.json();
+  let allMarkers = [];
+  let highlightedMarker = null;
+  let savedIds = new Set();
 
-    places.forEach(place => {
-      const [lng, lat] = place.geo.coordinates;
+  closeSidebar.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+    removeHighlight();
+  });
 
-      new maplibregl.Marker()
-        .setLngLat([lng, lat])
-        .setPopup(
-          new maplibregl.Popup().setHTML(`
-            <h3>${place.name}</h3>
-            <p>${place.description || ''}</p>
-          `)
-        )
-        .addTo(map);
+  loadPlaces();
+
+  async function loadPlaces() {
+    try {
+      const [placesRes, savedRes] = await Promise.all([
+        fetch("/api/places"),
+        fetch("/api/saved/ids")
+      ]);
+
+      const places = await placesRes.json();
+      const saved = await savedRes.json();
+      savedIds = new Set(saved);
+
+      places.forEach((place) => {
+        if (!place.geo || !place.geo.coordinates) return;
+
+        const el = document.createElement("div");
+        el.className = "marker";
+
+        const marker = new maplibregl.Marker(el)
+          .setLngLat(place.geo.coordinates)
+          .addTo(map);
+
+        const cardHTML = buildCardHTML(place);
+
+        marker.getElement().addEventListener("click", () => {
+          showSidebar([cardHTML]);
+          highlightMarker({ element: el });
+          map.flyTo({ center: place.geo.coordinates, zoom: 14 });
+        });
+
+        allMarkers.push({
+          marker,
+          element: el,
+          name: (place.name || "").toLowerCase(),
+          location: (place.location || "").toLowerCase(),
+          coordinates: place.geo.coordinates,
+          cardHTML,
+          data: place
+        });
+      });
+    } catch (err) {
+      console.error("Error loading places:", err);
+    }
+  }
+
+  function buildCardHTML(place) {
+    const isSaved = savedIds.has(place._id);
+
+    return `
+      <div class="place-card" data-name="${(place.name || "").toLowerCase()}" data-id="${place._id}">
+        <div class="image-wrap">
+          <img src="${place.image}" alt="${place.name}">
+          <button class="bookmark-btn ${isSaved ? "saved" : ""}" data-id="${place._id}" aria-label="Save ${place.name}"></button>
+        </div>
+
+        <div class="place-content">
+          <div class="place-meta">
+            <span class="badge">${place.category || "N/A"}</span>
+            <span class="rating">Rating ${place.rating || "N/A"}</span>
+          </div>
+
+          <div class="place-title">${place.name}</div>
+          <div class="place-desc">${place.description || ""}</div>
+
+          <div class="place-footer">
+            <span>${place.duration || "1-2 hours"}</span>
+            <span>${place.difficulty || "N/A"} · ${place.ageGroup || "All Ages"}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function showSidebar(cards) {
+    sidebarContent.innerHTML = cards.join("");
+    sidebar.classList.add("open");
+
+    const cardElements = sidebarContent.querySelectorAll(".place-card");
+
+    cardElements.forEach((cardEl) => {
+      cardEl.addEventListener("click", (e) => {
+        if (e.target.closest(".bookmark-btn")) {
+          e.preventDefault();
+          return;
+        }
+
+        const placeId = cardEl.dataset.id;
+        if (placeId) {
+          window.location.href = `place.html?id=${placeId}`;
+        }
+      });
+
+      cardEl.addEventListener("mouseenter", () => {
+        const name = cardEl.dataset.name;
+        const markerObj = allMarkers.find((m) => m.name === name);
+        if (markerObj) {
+          highlightMarker(markerObj);
+          map.flyTo({ center: markerObj.coordinates, zoom: 14 });
+        }
+      });
+
+      cardEl.addEventListener("mouseleave", () => removeHighlight());
+    });
+  }
+
+  function highlightMarker(markerObj) {
+    removeHighlight();
+    highlightedMarker = markerObj;
+    markerObj.element.classList.add("marker-highlight");
+  }
+
+  function removeHighlight() {
+    if (highlightedMarker) highlightedMarker.element.classList.remove("marker-highlight");
+    highlightedMarker = null;
+  }
+
+  function showDropdown(matches) {
+    searchResults.innerHTML = "";
+    if (!matches.length) {
+      searchResults.style.display = "none";
+      return;
+    }
+
+    matches.forEach((item) => {
+      const div = document.createElement("div");
+      div.textContent = `${item.data.name} (${item.data.location})`;
+      div.addEventListener("click", () => {
+        showSidebar([item.cardHTML]);
+        highlightMarker(item);
+        searchResults.style.display = "none";
+      });
+      searchResults.appendChild(div);
     });
 
-  } catch (error) {
-    console.error('Error loading places:', error);
+    searchResults.style.display = "block";
   }
-});
+
+  function filterMarkers() {
+    const query = searchInput.value.trim().toLowerCase();
+    const matches = allMarkers.filter(
+      (item) => item.name.includes(query) || item.location.includes(query)
+    );
+
+    const cards = matches.map((item) => item.cardHTML);
+    if (cards.length) {
+      showSidebar(cards);
+    } else {
+      sidebar.classList.add("open");
+      sidebarContent.innerHTML = "<p>No matching places found.</p>";
+    }
+
+    showDropdown(matches);
+
+    allMarkers.forEach((item) => {
+      item.element.style.display = matches.includes(item) ? "" : "none";
+    });
+  }
+
+  searchBtn.addEventListener("click", () => {
+    filterMarkers();
+
+    const query = searchInput.value.trim().toLowerCase();
+    const matches = allMarkers.filter(
+      (item) => item.name.includes(query) || item.location.includes(query)
+    );
+
+    if (matches.length > 0) {
+      const bounds = matches.reduce(
+        (b, item) => b.extend(item.coordinates),
+        new maplibregl.LngLatBounds(matches[0].coordinates, matches[0].coordinates)
+      );
+      map.fitBounds(bounds, { padding: 50 });
+    }
+  });
+
+  searchInput.addEventListener("input", filterMarkers);
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") searchBtn.click();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!document.getElementById("search-container").contains(e.target)) {
+      searchResults.style.display = "none";
+    }
+  });
+
+  sidebarContent.addEventListener("click", (e) => {
+    const bookmarkBtn = e.target.closest(".bookmark-btn");
+    if (!bookmarkBtn) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const placeId = bookmarkBtn.dataset.id;
+
+    saveListModal.open({
+      placeId,
+      triggerEl: bookmarkBtn,
+      onSavedChange: ({ saved, placeId: changedPlaceId }) => {
+        if (saved) savedIds.add(changedPlaceId);
+        else savedIds.delete(changedPlaceId);
+
+        sidebarContent
+          .querySelectorAll(`.bookmark-btn[data-id="${changedPlaceId}"]`)
+          .forEach((btn) => btn.classList.toggle("saved", saved));
+      }
+    });
+  });
+})();
+
+
+
