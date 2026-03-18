@@ -458,11 +458,23 @@ background: white;
 margin:0;
 }
 .card-bottom {
-height: 50%;
-background: #01633C;
-color:white;
-padding:20px;
+  height: 50%;
+  background: #01633C;
+  color:white;
+  padding:20px;
 
+}
+
+.card-bottom .tm-article-title-1,
+.card-bottom p {
+  color: #ffffff;
+}
+
+#services .card-bottom .tm-btn-white-bordered {
+  min-height: 34px;
+  padding: 8px 18px;
+  font-size: 14px;
+  line-height: 1.2;
 }
 
 .tm-article:hover {
@@ -1457,10 +1469,10 @@ color: #666;}
 /* Bookmark shape (icon inside button) */
 .bookmark-btn::before {
   content: "";
-  width: 8px;
-  height: 16px;
+  width: 12px;
+  height: 18px;
   background: transparent;
-  border: 2px solid #333;
+  border: 1.8px solid #333;
   border-bottom: none;
   border-radius: 2px 2px 0 0;
   clip-path: polygon(
@@ -1591,7 +1603,7 @@ color: #666;}
 
 .place-overview {
   display: block;
-  background: #fff;
+  background: linear-gradient(165deg, #0e6f4b, #0b5b3d);
   margin: 24px auto;
   padding: 30px;
   border-radius: 16px;
@@ -1601,11 +1613,12 @@ color: #666;}
 
 .place-overview h3 {
   margin-bottom: 14px;
+  color: #ffffff;
 }
 
 .place-overview p {
   line-height: 1.6;
-  color: #444;
+  color: #ffffff;
 }
 
 .place-overview ul {
@@ -1615,6 +1628,7 @@ color: #666;}
 
 .place-overview li {
   margin-bottom: 6px;
+  color: #ffffff;
 }
 
 /* ---------- SUMMARY INFO CARD ---------- */
@@ -2086,6 +2100,21 @@ color: #666;}
   display: inline-block;
   margin-bottom: 22px;
   font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+#name {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .profile-line {
@@ -2156,6 +2185,7 @@ color: #666;}
   max-width: 980px;
   margin: 0 auto;
   padding: 30px 20px 50px;
+  overflow-x: hidden;
 }
 
 #visited-list .card {
@@ -2381,12 +2411,20 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+  width: 100%;
+  max-width: 100%;
 }
 
 .friends-column {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+}
+
+.friends-card {
+  width: 100%;
+  overflow: hidden;
 }
 
 .friends-card h3 {
@@ -2428,6 +2466,7 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border-soft);
@@ -2447,6 +2486,9 @@ button {
   display: flex;
   gap: 6px;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
 }
 
 .friend-action-btn {
@@ -2669,13 +2711,28 @@ button {
 
 /* Place back link + hero save button */
 .place-back-link {
-  position: absolute;
+  position: fixed;
   top: 90px;
   left: 20px;
   z-index: 20;
-  background: rgba(1, 99, 60, 0.95);
+  background: linear-gradient(135deg, #0c7f54, #0a6846);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 8px 20px rgba(6, 26, 17, 0.3);
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 9px 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.place-back-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(6, 26, 17, 0.35);
+}
+
+.place-back-link::before {
+  content: "<";
+  margin-right: 8px;
 }
 
 #save-btn {
@@ -2749,6 +2806,12 @@ body.dark-mode .nav-link,
 body.dark-mode .footer-column a,
 body.dark-mode .back-home,
 body.dark-mode p,
+body.dark-mode li,
+body.dark-mode small,
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
 body.dark-mode .card p,
 body.dark-mode .card h3,
 body.dark-mode .profile-line,
@@ -2789,4 +2852,18 @@ body.dark-mode .chat-bubble.theirs {
 body.dark-mode .chat-bubble.mine {
   background: #214036;
   border-color: #2f5f4f;
+}
+
+body.dark-mode .modern-tabs button,
+body.dark-mode .settings-row span,
+body.dark-mode .profile-form label,
+body.dark-mode .empty-state,
+body.dark-mode .friend-status,
+body.dark-mode #name {
+  color: #ffffff !important;
+}
+
+body.dark-mode #name {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.38);
 }
