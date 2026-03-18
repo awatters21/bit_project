@@ -785,8 +785,756 @@ const places = [
           geo: { type: "Point", coordinates: [ -5.920211635582099, 54.59746764176815] },
           rating: 4.7,
           distance: "1–2km"
-        }
-];
+        },
+    {
+      name: "White Park Bay Coastal Walk",
+      description: "Wild beach and dunes",
+      ext_description: "A remote and unspoiled beach walk with dramatic cliffs and sweeping sands along the north coast.",
+      image: "img/whitepark_bay.jpg",
+      category: "Outdoor",
+      difficulty: "Easy",
+      location: "Antrim Coast",
+      geo: { type: "Point", coordinates: [ -6.399385965605191, 55.23330585692747] },
+      rating: 4.7,
+      distance: "3–6km"
+    },
+    {
+      name: "Downhill Strand Walk",
+      description: "Long sandy beach with views",
+      ext_description: "A 7-mile stretch of golden sand with iconic views of Mussenden Temple and cliffs.",
+      image: "img/downhill_strand.jpg",
+      category: "Outdoor",
+      difficulty: "Easy",
+      location: "Derry",
+      geo: { type: "Point", coordinates: [ -6.818437906243765, 55.1677297099079] },
+      rating: 4.8,
+      distance: "5–10km"
+    },
+    {
+      name: "Crawfordsburn Coastal Path",
+      description: "Forest to beach walk",
+      ext_description: "A beautiful coastal route combining woodland paths with shoreline views between Bangor and Holywood.",
+      image: "img/crawfordsburn.jpg",
+      category: "Outdoor",
+      difficulty: "Easy",
+      location: "Bangor",
+      geo: { type: "Point", coordinates: [ -5.727899143863014, 54.669993579710855 ] },
+      rating: 4.6,
+      distance: "4–8km"
+      },
+
+    {
+      name: "Bangor to Orlock Coastal Path",
+      description: "Scenic coastal route",
+      ext_description: "A long coastal walk with sea views, cliffs and quiet paths along North Down.",
+      image: "img/orlock.jpg",
+      category: "Outdoor",
+      difficulty: "Easy",
+      location: "Bangor",
+      geo: { type: "Point", coordinates: [ -5.583014119165132 , 54.67457725542041 ]},
+      rating: 4.6,
+      distance: "6–10km"
+      },
+
+    {
+      name: "Murlough Dunes Nature Trail",
+      description: "Beach and dunes reserve",
+      ext_description: "A National Trust dune system with boardwalks and wide beach access, perfect for relaxed walks.",
+      image: "img/murlough.jpg",
+      category: "Outdoor",
+      difficulty: "Easy",
+      location: "Newcastle",
+      geo: { type: "Point", coordinates: [ -5.861678858914578, 54.23576248382417 ] },
+      rating: 4.7,
+      distance: "3–6km"
+      },
+    {
+      name: "Strangford Lough Circular",
+      description: "Coastal countryside walk",
+      ext_description: "A relaxing loop combining coastal views, wildlife spotting, and rural paths.",
+      image: "img/strangford.jpg",
+      category: "Outdoor",
+      difficulty: "Easy",
+      location: "Downpatrick",
+      geo: { type: "Point", coordinates: [ -5.642223094671584, 54.40527053393849 ] },
+      rating: 4.5,
+      distance: "5–8km"
+      },
+
+    {
+      name: "Killard Nature Reserve Walk",
+      description: "Clifftop coastal loop",
+      ext_description: "A dramatic walk with cliffs, sea views, and wildflowers overlooking the Irish Sea.",
+      image: "img/killard.jpg",
+      category: "Outdoor",
+      difficulty: "Easy",
+      location: "Downpatrick",
+      geo: { type: "Point", coordinates: [ -5.530383099498019, 54.31338145111906] },
+      rating: 4.6,
+      distance: "3–5km"
+      },
+      {
+        name: "Banagher Forest and Reservoir Walk",
+        description: "Ancient woodland and river trail",
+        ext_description: "A beautiful walk through one of Ireland’s oldest oak woodlands, following rivers and leading to a peaceful reservoir.",
+        image: "img/banagher.jpg",
+        category: "Outdoor",
+        difficulty: "Moderate",
+        location: "Derry",
+        geo: { type: "Point", coordinates: [ -6.9585629941309355, 54.88729824102167] },
+        rating: 4.6,
+        distance: "6–13km"
+      },
+      {
+        name: "Cam Forest Loop",
+        description: "Quiet woodland walk",
+        ext_description: "A peaceful forest loop near Limavady offering shaded paths and countryside views.",
+        image: "img/cam_forest.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Limavady",
+        geo: { type: "Point", coordinates: [ -6.7960705552715766, 55.04720253314042  ] },
+        rating: 4.5,
+        distance: "3–6km"
+      },
+      {
+        name: "Downhill Forest Walk",
+        description: "Clifftop woodland paths",
+        ext_description: "A scenic forest trail overlooking the north coast with views of Mussenden Temple and Downhill Strand.",
+        image: "img/downhill_forest.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Castlerock",
+        geo: { type: "Point", coordinates: [ -6.831577277821963, 55.15954233383178] },
+        rating: 4.6,
+        distance: "3–5km"
+      },
+      {
+        name: "Binevenagh Forest Lake Walk",
+        description: "Forest lake and coastal views",
+        ext_description: "A woodland trail leading to a lake with spectacular views over Benone Beach and the Atlantic coastline.",
+        image: "img/binevenagh_lake.jpg",
+        category: "Outdoor",
+        difficulty: "Moderate",
+        location: "Limavady",
+        geo: { type: "Point", coordinates: [ -6.89917237246393, 55.12793787536714] },
+        rating: 4.7,
+        distance: "5–8km"
+      },
+      {
+        name: "Glenarm Forest Walk",
+        description: "Historic woodland estate walk",
+        ext_description: "A scenic forest trail through Glenarm Estate with riverside paths and mature trees.",
+        image: "img/glenarm.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Antrim Coast",
+        geo: { type: "Point", coordinates: [-5.957240607390587, 54.96063185644815] },
+        rating: 4.6,
+        distance: "3–5km"
+      },
+      {
+        name: "Portglenone Forest Park Walk",
+        description: "Riverside woodland trail",
+        ext_description: "A tranquil forest walk along the River Bann with bluebells in spring and peaceful shaded paths.",
+        image: "img/portglenone.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Antrim",
+        geo: { type: "Point", coordinates: [ -6.464777543644445, 54.86245334857599] },
+        rating: 4.6,
+        distance: "3–6km"
+      },
+      {
+        name: "Rostrevor Oakwood Walk",
+        description: "Ancient oak forest trail",
+        ext_description: "A scenic woodland walk through ancient oak forest with peaceful surroundings.",
+        image: "img/rostrevor_oak.jpg",
+        category: "Outdoor",
+        difficulty: "Moderate",
+        location: "Rostrevor",
+        geo: { type: "Point", coordinates: [ -6.1889140823142865, 54.09313522760085,  ] },
+        rating: 4.7,
+        distance: "4–7km"
+      },
+      {
+        name: "Tollymore Forest River Walk",
+        description: "Woodland and stepping stones",
+        ext_description: "A magical forest walk along the Shimna River with bridges and stepping stones.",
+        image: "img/tollymore.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Newcastle",
+        geo: { type: "Point", coordinates: [ -5.94033224724881, 54.22448609490917] },
+        rating: 4.8,
+        distance: "3–6km"
+      },
+      {
+        name: "Castlewellan Lake Walk",
+        description: "Lake and forest loop",
+        ext_description: "A scenic circular walk around Castlewellan Lake surrounded by woodland.",
+        image: "img/castlewellan.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Castlewellan",
+        geo: { type: "Point", coordinates: [ -5.963140694000916, 54.26395328347642,  ] },
+        rating: 4.7,
+        distance: "3–5km"
+      },
+      {
+        name: "Castlewellan Arboretum Walk",
+        description: "Tree collection forest trail",
+        ext_description: "Explore one of the finest arboretums in Ireland with diverse tree species and peaceful paths.",
+        image: "img/arboretum.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Castlewellan",
+        geo: { type: "Point", coordinates: [ -5.952773866959137, 54.26502544624132,] },
+        rating: 4.6,
+        distance: "2–4km"
+      },
+      {
+        name: "Delamont Country Park Coastal Walk",
+        description: "Strangford Lough shoreline",
+        ext_description: "A flat and scenic coastal park walk with views across Strangford Lough.",
+        image: "img/delamont.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Downpatrick",
+        geo: { type: "Point", coordinates: [ -5.677153422249842, 54.38191889713885,  ] },
+        rating: 4.6,
+        distance: "3–6km"
+      },
+      {
+        name: "Kearney Coastal Walk",
+        description: "Rural coastal path",
+        ext_description: "A peaceful coastal walk through farmland and shoreline on the Ards Peninsula.",
+        image: "img/kearney.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Portaferry",
+        geo: { type: "Point", coordinates: [ -5.461552397640486, 54.38819758342276 ] },
+        rating: 4.6,
+        distance: "4–7km"
+      },
+      {
+        name: "Greyabbey Shore Walk",
+        description: "Coastal village walk",
+        ext_description: "A gentle walk along the shoreline with views over Strangford Lough and surrounding countryside.",
+        image: "img/greyabbey.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Greyabbey",
+        geo: { type: "Point", coordinates: [ -5.561551592447889, 54.53464943946925] },
+        rating: 4.5,
+        distance: "2–4km"
+      },
+      {
+        name: "Ballywalter Beach Walk",
+        description: "Quiet sandy shoreline",
+        ext_description: "A peaceful beach walk along the east coast with wide open views and fewer crowds.",
+        image: "img/ballywalter.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Ards Peninsula",
+        geo: { type: "Point", coordinates: [ -5.483771365089052, 54.540745024554255  ] },
+        rating: 4.5,
+        distance: "3–6km"
+      },
+      {
+        name: "Millisle Lagoon Walk",
+        description: "Coastal lagoon path",
+        ext_description: "A unique coastal walk featuring a lagoon, birdlife, and seaside views.",
+        image: "img/millisle.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Millisle",
+        geo: { type: "Point", coordinates: [ -5.527506854228213, 54.60843426335319  ] },
+        rating: 4.5,
+        distance: "2–4km"
+      },
+      {
+        name: "Helen’s Bay Beach Walk",
+        description: "Short coastal stroll",
+        ext_description: "A popular and accessible beach walk with calm waters and nearby woodland.",
+        image: "img/helens_bay.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Holywood",
+        geo: { type: "Point", coordinates: [ -5.737418692350485, 54.673573822334674 ] },
+        rating: 4.6,
+        distance: "2–4km"
+      },
+      {
+        name: "Ballysallagh Forest Walk",
+        description: "Quiet Bangor woodland",
+        ext_description: "A peaceful conifer forest near Bangor with walking trails and open clearings.",
+        image: "img/ballysallagh.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Bangor",
+        geo: { type: "Point", coordinates: [ -5.757417496485953, 54.6251671175855 ] },
+        rating: 4.5,
+        distance: "3–5km"
+      },
+      {
+        name: "Colin Glen Forest Park Walk",
+        description: "Urban forest adventure park",
+        ext_description: "A mix of woodland trails, river paths and scenic viewpoints just outside Belfast.",
+        image: "img/colin_glen.jpg",
+        category: "Outdoor",
+        difficulty: "Easy",
+        location: "Belfast",
+        geo: { type: "Point", coordinates: [ -6.034998572394152, 54.57219041531599 ] },
+        rating: 4.5,
+        distance: "3–6km"
+      },
+        {
+          name: "Florence Court Forest Trail",
+          description: "Ancient woodland walk",
+          ext_description: "Walk through mature oak forests and peaceful countryside in this historic estate park.",
+          image: "img/florence_court.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Fermanagh",
+          geo: { type: "Point", coordinates: [ -7.731771976353956, 54.25728959810015 ] },
+          rating: 4.6,
+          distance: "4–8km"
+        },
+        {
+          name: "Castle Archdale Forest Walk",
+          description: "Lakeside forest trails",
+          ext_description: "A tranquil woodland walk along Lough Erne with historic WWII heritage.",
+          image: "img/castle_archdale.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Fermanagh",
+          geo: { type: "Point", coordinates: [ -7.729248152700667, 54.477655655360294 ] },
+          rating: 4.6,
+          distance: "3–7km"
+        },
+
+        {
+          name: "Lough Navar Forest Viewpoint Walk",
+          description: "Forest trails with views",
+          ext_description: "A scenic woodland route leading to one of the best viewpoints over Lower Lough Erne.",
+          image: "img/lough_navar.jpg",
+          category: "Outdoor" ,
+          difficulty: "Moderate",
+          location: "Fermanagh",
+          geo: { type: "Point", coordinates: [ -7.913411592599059, 54.45446091065799] },
+          rating: 4.7,
+          distance: "5–10km"
+        },
+
+        {
+          name: "Portstewart Strand Walk",
+          description: "Wide sandy beach walk",
+          ext_description: "A long, flat beach perfect for walking with views across the Atlantic coastline.",
+          image: "img/portstewart.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Portstewart",
+          geo: { type: "Point", coordinates: [  -6.7475249306951826, 55.169215729629215,] },
+          rating: 4.7,
+          distance: "4–8km"
+        },
+
+        {
+          name: "Benone Beach Walk",
+          description: "Peaceful long coastal stretch",
+          ext_description: "A quiet section of Downhill Strand ideal for long, uninterrupted seaside walks.",
+          image: "img/benone.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Limavady",
+          geo: { type: "Point", coordinates: [ -6.872985545646874, 55.16913032819477 ] },
+          rating: 4.7,
+          distance: "5–10km"
+        },
+
+        {
+          name: "Castlerock Beach Walk",
+          description: "Coastal village beach walk",
+          ext_description: "A scenic and accessible beach walk near Castlerock with dunes and sea views.",
+          image: "img/castlerock.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Castlerock",
+          geo: { type: "Point", coordinates: [ -6.787955657974017, 55.16867372820789 ] },
+          rating: 4.6,
+          distance: "3–6km"
+        },
+
+        {
+          name: "Ballycastle Beach Walk",
+          description: "Harbour to beach stroll",
+          ext_description: "A relaxing seaside walk with views towards Rathlin Island and Fair Head.",
+          image: "img/ballycastle.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Ballycastle",
+          geo: { type: "Point", coordinates: [ -6.220574672403485, 55.207177789545405] },
+          rating: 4.6,
+          distance: "2–5km"
+        },
+
+        {
+          name: "Cushendun Beach Walk",
+          description: "Quiet coastal walk",
+          ext_description: "A peaceful beach walk near a picturesque village surrounded by cliffs and caves.",
+          image: "img/cushendun_beach.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Cushendun",
+          geo: { type: "Point", coordinates: [ -6.055280950517299, 55.08410005485741, ] },
+          rating: 4.6,
+          distance: "2–4km"
+        },
+
+        {
+          name: "Cushendall Forest Walk",
+          description: "Woodland glen trails",
+          ext_description: "A quiet forest walk in the Glens of Antrim with streams and shaded paths.",
+          image: "img/cushendall.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Cushendall",
+          geo: { type: "Point", coordinates: [ -6.067573881483126, 55.08285464332734 ] },
+          rating: 4.5,
+          distance: "3–5km"
+        },
+        {
+          name: "Breen Oakwood Trail",
+          description: "Ancient woodland walk",
+          ext_description: "A rare native woodland with peaceful walking trails and wildlife.",
+          image: "img/breen.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Ballycastle",
+          geo: { type: "Point", coordinates: [ -6.240196832509659, 55.14007475300255, ] },
+          rating: 4.6,
+          distance: "2–4km"
+        },
+
+        {
+          name: "Antrim Castle Gardens Walk",
+          description: "Riverside park walk",
+          ext_description: "Flat, scenic walking paths through formal gardens and along the River Six Mile Water.",
+          image: "img/antrim_castle.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Antrim",
+          geo: { type: "Point", coordinates: [ -6.222204825364602, 54.71677924490449, ] },
+          rating: 4.6,
+          distance: "2–5km"
+        },
+
+        {
+          name: "Lagan Towpath Walk",
+          description: "Riverside city escape",
+          ext_description: "A long, flat path following the River Lagan through woodland and countryside.",
+          image: "img/lagan.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Belfast",
+          geo: { type: "Point", coordinates: [ -5.9338459092684195, 54.5616209891974, ] },
+          rating: 4.5,
+          distance: "5–15km"
+        },
+
+        {
+          name: "Sir Thomas and Lady Dixon Park Walk",
+          description: "Urban woodland park",
+          ext_description: "A large park with woodland trails, gardens and peaceful walking routes.",
+          image: "img/dixon_park.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Belfast",
+          geo: { type: "Point", coordinates: [ -5.983650065089032, 54.541476537563256 ] },
+          rating: 4.6,
+          distance: "2–5km"
+        },
+
+        {
+          name: "Hillsborough Forest Walk",
+          description: "Lake and woodland trail",
+          ext_description: "A well-maintained forest park with lake views and flat walking routes.",
+          image: "img/hillsborough.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Lisburn",
+          geo: { type: "Point", coordinates: [ -6.082185919060663,54.45860359948303, ] },
+          rating: 4.6,
+          distance: "3–6km"
+        },
+
+        {
+          name: "Moira Demesne Walk",
+          description: "Woodland and park paths",
+          ext_description: "A relaxed forest and parkland walk with open green spaces and shaded trails.",
+          image: "img/moira.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Moira",
+          geo: { type: "Point", coordinates: [ -6.23009630927322, 54.484154713196496, ] },
+          rating: 4.5,
+          distance: "2–4km"
+        },
+
+        {
+          name: "Peatlands Park Walk",
+          description: "Boardwalk forest trails",
+          ext_description: "A unique peatland park with wooden walkways through bog and forest habitats.",
+          image: "img/peatlands.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Dungannon",
+          geo: { type: "Point", coordinates: [  -6.615226643668074, 54.483833774452485,] },
+          rating: 4.6,
+          distance: "3–7km"
+        },
+
+        {
+          name: "Maghery Country Park Walk",
+          description: "Lough Neagh shoreline walk",
+          ext_description: "Woodland trails along Lough Neagh with picnic areas and birdwatching opportunities.",
+          image: "img/maghery.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Armagh",
+          geo: { type: "Point", coordinates: [ -6.5722771037127385, 54.51289595755656, ] },
+          rating: 4.5,
+          distance: "3–5km"
+        },
+        {
+          name: "Newry Canal Towpath Walk",
+          description: "Flat canal-side walk",
+          ext_description: "A long, flat walk along the historic Newry Canal with peaceful water views.",
+          image: "img/newry_canal.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Newry",
+          geo: { type: "Point", coordinates: [ -6.338708619078537, 54.17072442793689, ] },
+          rating: 4.5,
+          distance: "5–15km"
+        },
+
+        {
+          name: "Dromore Town Park Walk",
+          description: "River and parkland trail",
+          ext_description: "A relaxing walk through woodland and along the River Lagan with bridges and open green space.",
+          image: "img/dromore_park.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Dromore",
+          geo: { type: "Point", coordinates: [ -6.157173555311187, 54.41322330308701] },
+          rating: 4.5,
+          distance: "2–4km"
+        },
+
+        {
+          name: "Solitude Park Riverside Walk",
+          description: "Urban riverside path",
+          ext_description: "A scenic walk along the River Bann with landscaped park surroundings and wildlife.",
+          image: "img/solitude_park.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Banbridge",
+          geo: { type: "Point", coordinates: [ -6.267127122773316,54.3479598384179 ] },
+          rating: 4.5,
+          distance: "2–4km"
+        },
+        {
+          name: "Loughbrickland Lake Walk",
+          description: "Lakeside loop trail",
+          ext_description: "A flat and scenic walk around Loughbrickland Lake, ideal for a relaxed stroll.",
+          image: "img/loughbrickland.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Banbridge",
+          geo: { type: "Point", coordinates: [ -6.295448914438679, 54.3050936992932, ] },
+          rating: 4.5,
+          distance: "2–4km"
+        },
+
+        {
+          name: "Scarva Towpath Walk",
+          description: "Canal and woodland trail",
+          ext_description: "A peaceful canal-side walk surrounded by woodland and countryside.",
+          image: "img/scarva.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Scarva",
+          geo: { type: "Point", coordinates: [ -6.38247707303307, 54.36288057393943 ] },
+          rating: 4.6,
+          distance: "3–6km"
+        },
+
+        {
+          name: "Gilford River Bann Walk",
+          description: "Riverside forest walk",
+          ext_description: "A scenic walk along the River Bann with woodland sections and countryside views.",
+          image: "img/gilford.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Gilford",
+          geo: { type: "Point", coordinates: [ -6.368760496731019, 54.376334621951656 ] },
+          rating: 4.5,
+          distance: "3–6km"
+        },
+        {
+          name: "Craigavon Lakes Walk",
+          description: "Urban lake and forest loop",
+          ext_description: "A network of paths around the Craigavon lakes with woodland sections and water views.",
+          image: "img/craigavon_lakes.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Craigavon",
+          geo: { type: "Point", coordinates: [ -6.379319371573335,54.45381448865156 ] },
+          rating: 4.6,
+          distance: "4–8km"
+        },
+        {
+          name: "Kinnego Bushcraft Trail Walk",
+          description: "Woodland and nature trail",
+          ext_description: "A short woodland walk with natural features and wildlife near Lough Neagh.",
+          image: "img/kinnego.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Craigavon",
+          geo: { type: "Point", coordinates: [ -6.369919399376021, 54.48916345853097 ] },
+          rating: 4.5,
+          distance: "2–4km"
+        },
+
+        {
+          name: "Moira Lakeside Walk",
+          description: "Small lake and woodland trail",
+          ext_description: "A quiet local walk around a small lake with trees and open green areas.",
+          image: "img/moira_lake.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Moira",
+          geo: { type: "Point", coordinates: [ -6.2169726980472495, 54.49199012375736] },
+          rating: 4.4,
+          distance: "2–3km"
+        },
+
+        {
+          name: "Brackagh Bog Boardwalk",
+          description: "Wetland boardwalk trail",
+          ext_description: "A unique walk through a raised bog with wooden boardwalks and wildlife.",
+          image: "img/brackagh_bog.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Portadown",
+          geo: { type: "Point", coordinates: [ -6.43357435531215, 54.39767376825473 ] },
+          rating: 4.6,
+          distance: "2–4km"
+        },
+
+        {
+          name: "Montiaghs Moss Nature Trail",
+          description: "Wetland and forest walk",
+          ext_description: "A quiet nature reserve with bogland trails and birdwatching opportunities.",
+          image: "img/montiaghs.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Aghalee",
+          geo: { type: "Point", coordinates: [ -6.315388382287591, 54.522507084831275 ] },
+          rating: 4.5,
+          distance: "2–4km"
+        },
+        {
+          name: "Gosford Forest Park Woodland Trail",
+          description: "Extensive forest park trails",
+          ext_description: "A large forest park with a network of woodland trails, open parkland and deer enclosures.",
+          image: "img/gosford_forest.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Markethill",
+          geo: { type: "Point", coordinates: [ -6.513778499498429, 54.307101211143 ] },
+          rating: 4.7,
+          distance: "4–10km"
+        },
+        {
+          name: "Bessbrook Mill Pond Walk",
+          description: "Short lakeside village walk",
+          ext_description: "A peaceful walk around a small pond with woodland and historic mill village surroundings.",
+          image: "img/bessbrook.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Bessbrook",
+          geo: { type: "Point", coordinates: [ -6.3889139573634575, 54.193736748660925 ] },
+          rating: 4.4,
+          distance: "1–3km"
+        },
+
+        {
+          name: "Camlough Lake Walk",
+          description: "Scenic lakeside loop",
+          ext_description: "A popular flat walk around Camlough Lake with mountain backdrops and peaceful surroundings.",
+          image: "img/camlough.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Newry",
+          geo: { type: "Point", coordinates: [ -6.431649258159418, 54.1705852534048] },
+          rating: 4.7,
+          distance: "5–7km"
+        },
+        {
+          name: "Annalong Coastal Walk",
+          description: "Harbour and coastal path",
+          ext_description: "A relaxing coastal walk along Annalong Harbour with views along the Irish Sea.",
+          image: "img/annalong.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Annalong",
+          geo: { type: "Point", coordinates: [ -5.89441919024621, 54.10980062646411 ] },
+          rating: 4.6,
+          distance: "2–4km"
+        },
+
+        {
+          name: "Dundrum Bay Coastal Walk",
+          description: "Wide bay and beach walk",
+          ext_description: "A scenic coastal walk along Dundrum Bay with dunes and expansive sea views.",
+          image: "img/dundrum_bay.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Dundrum",
+          geo: { type: "Point", coordinates: [ -5.827591268811247, 54.27723545334333 ] },
+          rating: 4.7,
+          distance: "4–8km"
+        },
+
+        {
+          name: "Tyrella Beach Walk",
+          description: "Long sandy beach walk",
+          ext_description: "A wide, open beach ideal for long walks with stunning coastal views.",
+          image: "img/tyrella.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Downpatrick",
+          geo: { type: "Point", coordinates: [ -5.748336369580292, 54.25189287499892 ] },
+          rating: 4.8,
+          distance: "5–9km"
+        },
+
+        {
+          name: "Ardglass Coastal Walk",
+          description: "Harbour and cliff walk",
+          ext_description: "A scenic coastal route with views of Ardglass harbour, cliffs and historic buildings.",
+          image: "img/ardglass.jpg",
+          category: "Outdoor" ,
+          difficulty: "Easy",
+          location: "Ardglass",
+          geo: { type: "Point", coordinates: [ -5.594886128617431, 54.2644272523699 ] },
+          rating: 4.6,
+          distance: "3–5km"
+        },
+    ];
 
 async function seed() {
   try {
