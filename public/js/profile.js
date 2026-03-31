@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+ï»¿document.addEventListener("DOMContentLoaded", () => {
   initializeProfilePage();
 });
 
@@ -7,6 +7,7 @@ let recentActivities = [];
 let reviewsCache = [];
 let achievementsCache = [];
 let showAllRecent = false;
+let showAllReviews = false;
 let tabButtons = [];
 
 const socialState = {
@@ -19,6 +20,7 @@ const socialState = {
 };
 
 const RECENT_PREVIEW_COUNT = 3;
+const REVIEWS_PREVIEW_COUNT = 3;
 
 async function initializeProfilePage() {
   setupTabs();
@@ -157,6 +159,7 @@ async function loadMyReviews(skipRender = false) {
   const res = await fetch("/api/my-reviews", { credentials: "include" });
   reviewsCache = await res.json();
   reviewsCache.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  showAllReviews = false;
   if (!skipRender) renderMyReviews();
 }
 
@@ -167,7 +170,11 @@ function renderMyReviews() {
     return;
   }
 
-  container.innerHTML = reviewsCache
+  const visibleReviews = showAllReviews
+    ? reviewsCache
+    : reviewsCache.slice(0, REVIEWS_PREVIEW_COUNT);
+
+  const cards = visibleReviews
     .map(
       (review) => `
         <div class="card">
@@ -179,6 +186,23 @@ function renderMyReviews() {
       `
     )
     .join("");
+
+  const needsToggle = reviewsCache.length > REVIEWS_PREVIEW_COUNT;
+  container.innerHTML = `${cards}${
+    needsToggle
+      ? `<button id="reviews-toggle" class="see-more-btn" type="button">${
+          showAllReviews ? "See less" : "See more"
+        }</button>`
+      : ""
+  }`;
+
+  const toggleEl = document.getElementById("reviews-toggle");
+  if (toggleEl) {
+    toggleEl.addEventListener("click", () => {
+      showAllReviews = !showAllReviews;
+      renderMyReviews();
+    });
+  }
 }
 
 async function loadAchievements(skipRender = false) {
@@ -206,7 +230,7 @@ function renderAchievements() {
           <p>Points: <strong>${escapeHtml(String(achievement.points))}</strong></p>
           <small>Progress: ${escapeHtml(progressText)}${
             achievement.unlocked && achievement.unlockedAt
-              ? ` • ${new Date(achievement.unlockedAt).toLocaleDateString()}`
+              ? ` ï¿½ ${new Date(achievement.unlockedAt).toLocaleDateString()}`
               : ""
           }</small>
         </div>
@@ -518,16 +542,17 @@ function renderChatTab() {
   );
 
   container.innerHTML = `
-    <section class="friends-hub">
+    <section class="friends-hub chat-hub">
       <div class="friends-column">
-        <div class="card friends-card">
-          <h3>Friends</h3>
-          <div id="chat-friends-list" class="friends-list"></div>
+        <div class="card friends-card chat-sidebar-card">
+          <h3>Chats</h3>
+          <p>Choose a friend to start messaging.</p>
+          <div id="chat-friends-list" class="friends-list chat-sidebar-list"></div>
         </div>
       </div>
 
       <div class="friends-column">
-        <div class="card friends-card chat-card">
+        <div class="card friends-card chat-card chat-main-card">
           <h3>${activeFriend ? `Chat with @${escapeHtml(activeFriend.username)}` : "Select a friend to chat"}</h3>
           <div id="chat-messages" class="chat-messages"></div>
           <form id="chat-form" class="chat-form ${activeFriend ? "" : "hidden"}">
@@ -542,23 +567,28 @@ function renderChatTab() {
   const friendsEl = document.getElementById("chat-friends-list");
   friendsEl.innerHTML = socialState.friends.length
     ? socialState.friends
-        .map(
-          (friend) => `
+        .map((friend) => {
+          const locationText = escapeHtml(friend.location || "Tap to open chat");
+          const username = escapeHtml(friend.username || "User");
+          const initials = escapeHtml((friend.username || "U").slice(0, 2).toUpperCase());
+
+          return `
             <button
-              class="friend-item friend-select-btn ${
+              class="chat-friend-item friend-select-btn ${
                 String(friend._id) === String(socialState.activeFriendId) ? "active" : ""
               }"
               data-friend-action="select-chat-friend"
               data-user-id="${friend._id}"
               type="button"
             >
-              <div>
-                <strong>@${escapeHtml(friend.username)}</strong>
-                <p>${escapeHtml(friend.location || "No location set")}</p>
+              <span class="chat-friend-avatar" aria-hidden="true">${initials}</span>
+              <div class="chat-friend-meta">
+                <strong>@${username}</strong>
+                <p>${locationText}</p>
               </div>
             </button>
-          `
-        )
+          `;
+        })
         .join("")
     : '<p class="empty-state">No friends available.</p>';
 
