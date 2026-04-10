@@ -17,11 +17,6 @@
       <h1 id="auth-title">Welcome to ExploreNI</h1>
       <p class="auth-subtitle">Create an account or sign in to save activities, connect with friends, and plan adventures.</p>
 
-      <div class="auth-tabs" role="tablist" aria-label="Authentication">
-        <button id="tab-signup" type="button" class="auth-tab active" role="tab" aria-selected="true">Sign up</button>
-        <button id="tab-login" type="button" class="auth-tab" role="tab" aria-selected="false">Login</button>
-      </div>
-
       <form id="signupForm" class="auth-form" method="POST" action="/signup" novalidate>
         <label>Username<input type="text" id="signupUsername" name="username" minlength="3" required></label>
         <label>Password<input type="password" id="signupPassword" name="password" minlength="8" required></label>
@@ -45,8 +40,6 @@
     const params = new URLSearchParams(window.location.search);
     const mode = params.get("mode") === "login" ? "login" : "signup";
 
-    const signupTab = document.getElementById("tab-signup");
-    const loginTab = document.getElementById("tab-login");
     const signupForm = document.getElementById("signupForm");
     const loginForm = document.getElementById("loginForm");
     const switchLink = document.getElementById("authSwitchLink");
@@ -54,16 +47,8 @@
     function setActiveTab(tab) {
       const showingSignup = tab === "signup";
 
-      signupTab.classList.toggle("active", showingSignup);
-      loginTab.classList.toggle("active", !showingSignup);
-      signupTab.setAttribute("aria-selected", String(showingSignup));
-      loginTab.setAttribute("aria-selected", String(!showingSignup));
-
       signupForm.classList.toggle("hidden", !showingSignup);
       loginForm.classList.toggle("hidden", showingSignup);
-
-      signupTab.style.display = showingSignup ? "block" : "none";
-      loginTab.style.display = showingSignup ? "none" : "block";
 
       switchLink.textContent = showingSignup
         ? "Already have an account? Log in"
