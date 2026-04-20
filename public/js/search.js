@@ -1,6 +1,7 @@
 let selectedCategory = "";
 let selectedDifficulty = "";
 
+// query request based on filter
 document.querySelectorAll(".pill").forEach(pill => {
     pill.addEventListener("click", () => {
 
@@ -13,6 +14,7 @@ document.querySelectorAll(".pill").forEach(pill => {
         }
     });
 });
+// query request based on search and location input
 
 document.getElementById("searchBtn").addEventListener("click", () => {
     const search = document.getElementById("searchInput").value;

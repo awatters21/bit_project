@@ -1,3 +1,4 @@
+// schema for map and for place informaiton
 const mongoose = require("mongoose");
 
 const PlaceSchema = new mongoose.Schema({
@@ -18,7 +19,7 @@ const PlaceSchema = new mongoose.Schema({
       required: true
     }
   },
-
+// place schema
   category: String,
   image: String,
   rating: Number,

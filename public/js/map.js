@@ -1,11 +1,13 @@
+//map javascript file containing functions needed for map work
+// map function through MapLibre api
 (function () {
   const map = new maplibregl.Map({
     container: "map",
     style: "https://api.maptiler.com/maps/outdoor/style.json?key=hA0jSI2CHGXJHjooWumw",
-    center: [-6.5, 54.6],
+    center: [-6.5, 54.6], // map loads into northern ireland
     zoom: 7
   });
-
+// DOM elements
   const sidebar = document.getElementById("sidebar");
   const sidebarContent = document.getElementById("sidebar-content");
   const closeSidebar = document.getElementById("close-sidebar");
@@ -26,6 +28,7 @@
 
   loadPlaces();
 
+// loads the database places into the map with their given coordinates being shown on the map from the place model
   async function loadPlaces() {
     try {
       const [placesRes, savedRes] = await Promise.all([
@@ -69,7 +72,7 @@
       console.error("Error loading places:", err);
     }
   }
-
+// render map content
   function buildCardHTML(place) {
     const isSaved = savedIds.has(place._id);
 
@@ -91,13 +94,13 @@
 
           <div class="place-footer">
             <span>${place.duration || "1-2 hours"}</span>
-            <span>${place.difficulty || "N/A"} · ${place.ageGroup || "All Ages"}</span>
+            <span>${place.difficulty || "N/A"} ${place.ageGroup || "All Ages"}</span>
           </div>
         </div>
       </div>
     `;
   }
-
+// sidebar function that includes the built out cards with hover feature on activity
   function showSidebar(cards) {
     sidebarContent.innerHTML = cards.join("");
     sidebar.classList.add("open");
@@ -129,18 +132,18 @@
       cardEl.addEventListener("mouseleave", () => removeHighlight());
     });
   }
-
+// bookmark function that allows activities to be saved from sidebar
   function highlightMarker(markerObj) {
     removeHighlight();
     highlightedMarker = markerObj;
     markerObj.element.classList.add("marker-highlight");
   }
-
+// function that removes highlight
   function removeHighlight() {
     if (highlightedMarker) highlightedMarker.element.classList.remove("marker-highlight");
     highlightedMarker = null;
   }
-
+// function for searchbar on map page, corresponds with the hover
   function showDropdown(matches) {
     searchResults.innerHTML = "";
     if (!matches.length) {
@@ -161,7 +164,7 @@
 
     searchResults.style.display = "block";
   }
-
+// filter function to have an active query based on searchbar request, responsive, provides error message upon no match
   function filterMarkers() {
     const query = searchInput.value.trim().toLowerCase();
     const matches = allMarkers.filter(
@@ -199,7 +202,7 @@
       map.fitBounds(bounds, { padding: 50 });
     }
   });
-
+// requires active click of searchbar enter
   searchInput.addEventListener("input", filterMarkers);
   searchInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") searchBtn.click();
@@ -210,7 +213,7 @@
       searchResults.style.display = "none";
     }
   });
-
+// allows for sidebar bookmarking, similar to explore page
   sidebarContent.addEventListener("click", (e) => {
     const bookmarkBtn = e.target.closest(".bookmark-btn");
     if (!bookmarkBtn) return;
