@@ -1,4 +1,3 @@
-// server.js
 const express = require('express');
 const session = require('express-session');
 const mongoose = require('mongoose');
@@ -10,6 +9,8 @@ const Place = require('./models/Place');
 const Conversation = require('./models/Conversation');
 
 const app = express();
+
+/* ===== Achievement Configuration ===== */
 const ACHIEVEMENT_DEFINITIONS = [
   {
     key: "first_save",
@@ -69,6 +70,9 @@ const ACHIEVEMENT_DEFINITIONS = [
   }
 ];
 
+/* ===== Helper Functions ===== */
+
+// Ensure expected user arrays always exist before calculations/mutations.
 function normalizeUserData(user) {
   if (!Array.isArray(user.savedPlaces)) user.savedPlaces = [];
   if (!Array.isArray(user.lists)) user.lists = [];
@@ -80,6 +84,7 @@ function normalizeUserData(user) {
   if (!Array.isArray(user.friendRequestsSent)) user.friendRequestsSent = [];
 }
 
+// Build derived achievement progress from current user data.
 function buildAchievements(user) {
   normalizeUserData(user);
 
@@ -107,6 +112,7 @@ function buildAchievements(user) {
   });
 }
 
+// Unlock newly completed achievements and persist them.
 async function syncUserAchievements(user) {
   normalizeUserData(user);
 
@@ -139,12 +145,14 @@ async function syncUserAchievements(user) {
   return buildAchievements(user);
 }
 
+// Sum points from unlocked achievements only.
 function calculatePoints(achievements) {
   return achievements
     .filter((a) => a.unlocked)
     .reduce((total, achievement) => total + (achievement.points || 0), 0);
 }
 
+// Resolve a saved-item list title, including safe fallback names.
 function resolveListName(user, listId) {
   if (!listId) return "Saved";
   const list = (user.lists || []).find((l) => String(l._id) === String(listId));
@@ -155,18 +163,22 @@ function resolveListName(user, listId) {
   return looksLikeObjectId ? "Saved" : listIdAsString;
 }
 
+// Normalize free-text request values.
 function sanitizeText(value) {
   return String(value || "").trim();
 }
 
+// Escape text before embedding inside a RegExp pattern.
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// Deduplicate ObjectId values while preserving two-participant chat integrity.
 function uniqueObjectIds(ids) {
   return [...new Set(ids.map((id) => String(id)))];
 }
 
+// Public-safe user projection returned by social endpoints.
 function userPublicView(user) {
   return {
     _id: String(user._id),
@@ -177,10 +189,12 @@ function userPublicView(user) {
   };
 }
 
+// Check whether two users are already friends.
 function areFriends(userA, userBId) {
   return (userA.friends || []).some((friendId) => String(friendId) === String(userBId));
 }
 
+// Find an existing two-user conversation or create one.
 async function getOrCreateConversation(userIdA, userIdB) {
   const ids = uniqueObjectIds([userIdA, userIdB]);
   if (ids.length !== 2) {
@@ -197,7 +211,8 @@ async function getOrCreateConversation(userIdA, userIdB) {
 
   return conversation;
 }
-/* ================= Middleware ================= */
+
+/* ===== Middleware ===== */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -211,28 +226,28 @@ app.use(
 
 app.use(express.static('public'));
 
-/* ================= DB Connection ================= */
+/* ===== Database Connection ===== */
 mongoose.connect('mongodb://127.0.0.1:27017/bit_project', {
   useNewUrlParser: true,
   useUnifiedTopology: true
 })
 .then(() => {
   console.log('Connected to MongoDB');
-  // Only start server after DB connection is ready
+  // Start the server only after MongoDB is connected.
   app.listen(3000, () => console.log(`Server running at http://localhost:3000`));
 })
 .catch(err => console.error('MongoDB connection error:', err));
 
-/* ================= Auth Middleware ================= */
+/* ===== Auth Guard ===== */
 function ensureAuthenticated(req, res, next) {
   if (!req.session.userId) return res.redirect('/landingpage.html');
   next();
 }
 
-/* ================= Routes ================= */
+/* ===== Core Routes ===== */
 app.get('/', (req, res) => res.redirect('/landingpage.html'));
 
-/* ================= Signup ================= */
+/* ===== Authentication ===== */
 app.post('/signup', async (req, res) => {
   const { username, password, email, age, location } = req.body;
 
@@ -265,7 +280,6 @@ app.post('/signup', async (req, res) => {
   }
 });
 
-/* ================= Login ================= */
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
   try {
@@ -283,14 +297,11 @@ app.post('/login', async (req, res) => {
   }
 });
 
-
-
-/* ================= Logout ================= */
 app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/landingpage.html'));
 });
 
-/* ================= API: Get Logged-in User ================= */
+/* ===== Profile and Places API ===== */
 app.get('/api/me', async (req, res) => {
   try {
     const userId = req.session.userId;
@@ -325,7 +336,6 @@ app.get('/api/me', async (req, res) => {
   }
 });
 
-/* ================= API: Update Profile ================= */
 app.put('/api/update-profile', async (req, res) => {
   try {
     const userId = req.session.userId;
@@ -356,7 +366,6 @@ app.put('/api/update-profile', async (req, res) => {
   }
 });
 
-/* ================= API: Get Places ================= */
 app.get('/api/places', async (req, res) => {
   try {
     const places = await Place.find({}).lean();
@@ -367,13 +376,14 @@ app.get('/api/places', async (req, res) => {
   }
 });
 
-/* ================= Optional: Map Route ================= */
-// Serve a page for your MapLibre map
+// Serve map page directly.
 app.get('/map', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'map.html'));
 });
 
-// Place saved/unsaved toggle
+/* ===== Saved Places and Lists API ===== */
+
+// Toggle place saved state for a specific list.
 app.post("/api/saved/toggle", async (req, res) => {
   const { placeId, listId } = req.body;
 
@@ -417,8 +427,7 @@ app.post("/api/saved/toggle", async (req, res) => {
   return res.json({ saved: true, listId: String(listId) });
 });
 
-// get saved places
-
+// Fetch saved place documents, optionally filtered by list.
 app.get("/api/saved", async (req, res) => {
 
   if (!req.session.userId) return res.json([]);
@@ -440,7 +449,7 @@ app.get("/api/saved", async (req, res) => {
 
 });
 
-// get saved id's
+// Fetch saved place IDs only (lightweight for UI state).
 app.get("/api/saved/ids", async (req, res) => {
 
   if (!req.session.userId) return res.json([]);
@@ -453,7 +462,9 @@ app.get("/api/saved/ids", async (req, res) => {
 
 });
 
-// Get logged-in user profile (for frontend username display)
+/* ===== Reviews and Activity History API ===== */
+
+// Lightweight profile payload used by review form autofill.
 app.get("/api/profile", async (req, res) => {
   try {
     const userId = req.session.userId;
@@ -472,7 +483,7 @@ app.get("/api/profile", async (req, res) => {
   }
 });
 
-// GET all reviews for a specific place
+// Return reviews for a place, newest first.
 app.get("/api/places/:id/reviews", async (req, res) => {
   try {
     const reviews = await Review.find({ placeId: req.params.id })
@@ -486,11 +497,11 @@ app.get("/api/places/:id/reviews", async (req, res) => {
 });
 
 const Review = require("./models/Review");
-// POST review route
+// Create a new review for a place.
 app.post("/api/places/:id/reviews", async (req, res) => {
   try {
-    // Get logged-in user from session
-    const userId = req.session.userId; // adjust if you use a different property
+    // Identify current user from active session.
+    const userId = req.session.userId;
     if (!userId) return res.status(401).json({ error: "Not logged in" });
 
     const user = await User.findById(userId);
@@ -517,7 +528,7 @@ app.post("/api/places/:id/reviews", async (req, res) => {
   }
 });
 
-//recently viewed route
+// Return recently viewed activities for the logged-in user.
 app.get('/api/recently-viewed', async (req, res) => {
     if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
 
@@ -528,7 +539,7 @@ app.get('/api/recently-viewed', async (req, res) => {
         res.status(500).json({ error: 'Server error' });
     }
 });
-// adds recently viewed activities
+// Add/update a recently viewed item and keep list capped.
 app.post('/api/add-recently-viewed', async (req, res) => {
     if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
 
@@ -537,19 +548,19 @@ app.post('/api/add-recently-viewed', async (req, res) => {
     try {
         const user = await User.findById(req.session.userId);
 
-        // Remove duplicate if exists
+        // Remove duplicate entry before re-inserting at the top.
         user.recentlyViewed = user.recentlyViewed.filter(
             item => item.activityId.toString() !== activityId
         );
 
-        // Add to beginning
+        // Add newest view to the beginning.
         user.recentlyViewed.unshift({
             activityId,
             title,
             location
         });
 
-        // Limit to last 10
+        // Keep only the last 10 views.
         user.recentlyViewed = user.recentlyViewed.slice(0, 10);
 
         await user.save();
@@ -561,7 +572,7 @@ app.post('/api/add-recently-viewed', async (req, res) => {
 });
 
 
-//my reviews route
+// Return reviews authored by the logged-in user.
 app.get('/api/my-reviews', async (req, res) => {
     if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
 
@@ -598,7 +609,8 @@ app.post("/api/add-review-to-user", async (req, res) => {
     res.status(500).json({ error: "Server error" });
   }
 });
-// achievements route
+
+// Return achievement progress for the logged-in user.
 app.get('/api/achievements', async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
 
@@ -614,7 +626,7 @@ app.get('/api/achievements', async (req, res) => {
 });
 
 
-/* ================= Social: Friends + Chat ================= */
+/* ===== Social: Friends and Chat API ===== */
 app.get('/api/users/search', async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
 
@@ -858,7 +870,8 @@ app.post('/api/chats/:friendId', async (req, res) => {
     res.status(500).json({ error: 'Could not send message' });
   }
 });
-//get lists route
+
+// Return all saved lists for the logged-in user.
 app.get("/api/lists", async (req, res) => {
 
   const user = await User.findById(req.session.userId);
@@ -871,7 +884,7 @@ app.get("/api/lists", async (req, res) => {
 
 });
 
-//create list route
+// Create a new saved list for the logged-in user.
 app.post("/api/lists", async (req, res) => {
 
   const { name } = req.body;
@@ -882,7 +895,7 @@ app.post("/api/lists", async (req, res) => {
     return res.status(404).json({ error: "User not found" });
   }
 
-  // Ensure lists array exists
+  // Ensure list collection exists before pushing new entry.
   if (!user.lists) {
     user.lists = [];
   }
@@ -900,7 +913,7 @@ app.post("/api/lists", async (req, res) => {
 
 });
 
-/*saved groups*/
+// Group saved places by list title for saved page rendering.
 app.get("/api/saved/grouped", async (req, res) => {
   if (!req.session.userId) return res.json({});
 
@@ -924,7 +937,7 @@ app.get("/api/saved/grouped", async (req, res) => {
   res.json(grouped);
 });
 
-/* delete saved list */
+// Delete a list and any saved places associated with it.
 app.delete("/api/lists/:id", async (req,res)=>{
 
 const user = await User.findById(req.session.userId);
@@ -933,7 +946,7 @@ user.lists = user.lists.filter(
 list => String(list._id) !== req.params.id
 );
 
-// remove saved places belonging to this list
+// Remove saved places belonging to this list.
 user.savedPlaces = user.savedPlaces.filter(
 p => String(p.listId) !== req.params.id
 );
@@ -943,6 +956,8 @@ await user.save();
 res.json({success:true});
 
 });
+
+// Return the list assignment for a specific saved place.
 app.get("/api/saved/list/:placeId", async (req,res)=>{
 
 if(!req.session.userId){

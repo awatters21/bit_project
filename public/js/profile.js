@@ -1,7 +1,9 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+// initialize profile page once DOM is ready
+document.addEventListener("DOMContentLoaded", () => {
   initializeProfilePage();
 });
 
+// page-level caches/state
 let currentUser = {};
 let recentActivities = [];
 let reviewsCache = [];
@@ -22,6 +24,7 @@ const socialState = {
 const RECENT_PREVIEW_COUNT = 3;
 const REVIEWS_PREVIEW_COUNT = 3;
 
+// page bootstrap for tabs, modal setup, and initial data fetch
 async function initializeProfilePage() {
   setupTabs();
   setupEditProfileModal();
@@ -29,6 +32,7 @@ async function initializeProfilePage() {
   setActiveTab(0);
 }
 
+// load current user profile and preload tab data
 async function loadProfile() {
   try {
     const res = await fetch("/api/me", {
@@ -51,6 +55,7 @@ async function loadProfile() {
   }
 }
 
+// render profile header + stats summary
 function displayProfile(user) {
   document.getElementById("name").textContent = user.fullname || "Your Profile";
   document.getElementById("usernameDisplay").textContent = user.username || "-";
@@ -70,6 +75,7 @@ function displayProfile(user) {
   document.getElementById("points").textContent = stats.points || 0;
 }
 
+// attach click handlers for top-level tabs
 function setupTabs() {
   tabButtons = Array.from(document.querySelectorAll(".tabs button"));
   tabButtons.forEach((btn, index) => {
@@ -79,6 +85,7 @@ function setupTabs() {
   });
 }
 
+// switch tab content and trigger corresponding loader/renderer
 function setActiveTab(index) {
   tabButtons.forEach((btn, i) => btn.classList.toggle("active", i === index));
 
@@ -106,6 +113,7 @@ function setActiveTab(index) {
   }
 }
 
+// fetch + cache recently viewed activities
 async function loadRecentlyViewed() {
   const res = await fetch("/api/recently-viewed", { credentials: "include" });
   recentActivities = await res.json();
@@ -113,6 +121,7 @@ async function loadRecentlyViewed() {
   showAllRecent = false;
 }
 
+// render recently viewed cards with See more/less toggle
 function renderRecentlyViewed() {
   const container = document.getElementById("visited-list");
 
@@ -155,6 +164,7 @@ function renderRecentlyViewed() {
   }
 }
 
+// fetch + cache my reviews
 async function loadMyReviews(skipRender = false) {
   const res = await fetch("/api/my-reviews", { credentials: "include" });
   reviewsCache = await res.json();
@@ -163,6 +173,7 @@ async function loadMyReviews(skipRender = false) {
   if (!skipRender) renderMyReviews();
 }
 
+// render review cards with See more/less toggle
 function renderMyReviews() {
   const container = document.getElementById("visited-list");
   if (!reviewsCache.length) {
@@ -205,12 +216,14 @@ function renderMyReviews() {
   }
 }
 
+// fetch + cache achievement progress
 async function loadAchievements(skipRender = false) {
   const res = await fetch("/api/achievements", { credentials: "include" });
   achievementsCache = await res.json();
   if (!skipRender) renderAchievements();
 }
 
+// render achievements list with locked/unlocked state
 function renderAchievements() {
   const container = document.getElementById("visited-list");
   if (!achievementsCache.length) {
@@ -230,7 +243,7 @@ function renderAchievements() {
           <p>Points: <strong>${escapeHtml(String(achievement.points))}</strong></p>
           <small>Progress: ${escapeHtml(progressText)}${
             achievement.unlocked && achievement.unlockedAt
-              ? ` � ${new Date(achievement.unlockedAt).toLocaleDateString()}`
+              ? ` ${new Date(achievement.unlockedAt).toLocaleDateString()}`
               : ""
           }</small>
         </div>
@@ -239,6 +252,7 @@ function renderAchievements() {
     .join("");
 }
 
+// load friends + friend request state shared by social tabs
 async function loadSocialData() {
   const [friendsRes, requestsRes] = await Promise.all([
     fetch("/api/friends", { credentials: "include" }),
@@ -259,6 +273,7 @@ async function loadSocialData() {
   }
 }
 
+// entry point for Add Friends tab
 async function loadAddFriendsTab() {
   const container = document.getElementById("visited-list");
   container.innerHTML = '<p class="empty-state">Loading friends...</p>';
@@ -272,6 +287,7 @@ async function loadAddFriendsTab() {
   }
 }
 
+// render Add Friends tab shell + subsections
 function renderAddFriendsTab() {
   const container = document.getElementById("visited-list");
   container.innerHTML = `
@@ -309,6 +325,7 @@ function renderAddFriendsTab() {
   bindAddFriendsEvents();
 }
 
+// wire up Add Friends search interactions
 function bindAddFriendsEvents() {
   const searchBtn = document.getElementById("friend-search-btn");
   const searchInput = document.getElementById("friend-search-input");
@@ -328,6 +345,7 @@ function bindAddFriendsEvents() {
   bindFriendActionButtons();
 }
 
+// render search results, requests, and friends lists
 function renderFriendsSubsections(includeOpenChat) {
   const searchResultsEl = document.getElementById("friend-search-results");
   const requestsReceivedEl = document.getElementById("requests-received");
@@ -401,6 +419,7 @@ function renderFriendsSubsections(includeOpenChat) {
   }
 }
 
+// build one user row for friend search results
 function renderSearchResult(user) {
   const relationship = user.relationship || "none";
 
@@ -426,6 +445,7 @@ function renderSearchResult(user) {
   `;
 }
 
+// bind delegated friend actions for send/accept/decline/chat
 function bindFriendActionButtons() {
   document.querySelectorAll("[data-friend-action]").forEach((button) => {
     button.addEventListener("click", async () => {
@@ -449,6 +469,7 @@ function bindFriendActionButtons() {
   });
 }
 
+// search users by username as requested
 async function searchUsers() {
   const searchInput = document.getElementById("friend-search-input");
   if (!searchInput) return;
@@ -470,6 +491,7 @@ async function searchUsers() {
   bindFriendActionButtons();
 }
 
+// send friend request to selected user
 async function sendFriendRequest(userId) {
   const res = await fetch("/api/friends/request", {
     method: "POST",
@@ -489,6 +511,7 @@ async function sendFriendRequest(userId) {
   bindFriendActionButtons();
 }
 
+// accept/decline incoming friend requests
 async function respondToFriendRequest(userId, action) {
   const res = await fetch("/api/friends/respond", {
     method: "POST",
@@ -509,6 +532,7 @@ async function respondToFriendRequest(userId, action) {
   bindFriendActionButtons();
 }
 
+// entry point for chat tab and active thread selection
 async function loadChatTab() {
   const container = document.getElementById("visited-list");
   container.innerHTML = '<p class="empty-state">Loading chat...</p>';
@@ -535,6 +559,7 @@ async function loadChatTab() {
   }
 }
 
+// render chat layout: friend list + active chat panel
 function renderChatTab() {
   const container = document.getElementById("visited-list");
   const activeFriend = socialState.friends.find(
@@ -605,6 +630,7 @@ function renderChatTab() {
   bindFriendActionButtons();
 }
 
+// load message history for a given friend chat
 async function loadChatMessages(friendId, reRender = true) {
   const res = await fetch(`/api/chats/${friendId}`, {
     credentials: "include"
@@ -624,6 +650,7 @@ async function loadChatMessages(friendId, reRender = true) {
   }
 }
 
+// render chat bubbles and keep scroll pinned to latest message
 function renderChatMessages() {
   const chatMessagesEl = document.getElementById("chat-messages");
   if (!chatMessagesEl) return;
@@ -654,6 +681,7 @@ function renderChatMessages() {
   chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
 }
 
+// post a new chat message then update local thread
 async function sendChatMessage() {
   const chatInput = document.getElementById("chat-input");
   if (!chatInput || !socialState.activeFriendId) return;
@@ -680,6 +708,7 @@ async function sendChatMessage() {
   renderChatMessages();
 }
 
+// render settings tab and wire dark-mode toggle
 function loadSettings() {
   const container = document.getElementById("visited-list");
   const darkModeChecked = typeof window.getTheme === "function" && window.getTheme() === "dark";
@@ -705,6 +734,7 @@ function loadSettings() {
   }
 }
 
+// configure edit profile modal open/close + submit handlers
 function setupEditProfileModal() {
   const modal = document.getElementById("editModal");
   const openBtn = document.getElementById("editProfileBtn");
@@ -766,6 +796,7 @@ function setupEditProfileModal() {
   });
 }
 
+// prefill edit profile form with current user values
 function populateEditForm(user) {
   const form = document.getElementById("editProfileForm");
   form.fullname.value = user.fullname || "";
@@ -775,6 +806,7 @@ function populateEditForm(user) {
   form.bio.value = user.bio || "";
 }
 
+// escape user-provided text before injecting into HTML
 function escapeHtml(value) {
   return String(value || "")
     .replaceAll("&", "&amp;")
@@ -784,6 +816,7 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
+// compact date-time formatter for chat timestamps
 function formatShortDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";

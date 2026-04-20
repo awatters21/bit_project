@@ -1,3 +1,4 @@
+// schema for review
 const mongoose = require('mongoose');
 
 const ReviewSchema = new mongoose.Schema({
@@ -5,6 +6,6 @@ const ReviewSchema = new mongoose.Schema({
   name: { type: String, required: true },
   rating: { type: Number, required: true },
   comment: { type: String, required: true }
-}, { timestamps: true }); // <-- enables createdAt and updatedAt
+}, { timestamps: true }); // enables createdAt and updatedAt
 
 module.exports = mongoose.model('Review', ReviewSchema);

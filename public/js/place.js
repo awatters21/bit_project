@@ -1,6 +1,4 @@
-/* -------------------------------
-   Get place ID from URL
--------------------------------- */
+//Get place ID from URL
 const params = new URLSearchParams(window.location.search);
 const placeId = params.get("id");
 
@@ -15,18 +13,15 @@ let loggedInUsername = "";
 
 const saveListModal = new window.SaveListModal();
 
-/* -------------------------------
-   DOM elements
--------------------------------- */
+// DOM elements
+
 const reviewsSection = document.querySelector(".place-reviews");
 const overviewSection = document.querySelector(".place-overview");
 const tabButtons = document.querySelectorAll(".place-tabs button");
 const reviewForm = document.getElementById("review-form");
 const nameField = document.getElementById("review-name");
 
-/* -------------------------------
-   Load saved IDs
--------------------------------- */
+//Load saved IDs
 fetch("/api/saved/ids")
   .then((res) => res.json())
   .then((ids) => {
@@ -34,9 +29,7 @@ fetch("/api/saved/ids")
     loadPlace();
   });
 
-/* -------------------------------
-   Load logged in user
--------------------------------- */
+//Load logged in user
 document.addEventListener("DOMContentLoaded", () => {
   if (!nameField) return;
 
@@ -50,9 +43,8 @@ document.addEventListener("DOMContentLoaded", () => {
     .catch((err) => console.error("Failed to load profile", err));
 });
 
-/* -------------------------------
-   Fetch + render place
--------------------------------- */
+
+//fetch + render place
 function loadPlace() {
   fetch("/api/places")
     .then((res) => res.json())
@@ -67,9 +59,7 @@ function loadPlace() {
     });
 }
 
-/* -------------------------------
-   Render place
--------------------------------- */
+//render place function
 function renderPlace(place) {
   document.getElementById("place-image").src = place.image;
   document.getElementById("place-name").textContent = place.name;
@@ -83,9 +73,9 @@ function renderPlace(place) {
   document.getElementById("place-distance").textContent = place.distance || "2.1km away";
 
   document.getElementById("place-duration").textContent = place.duration || "1-2 hours";
-  document.getElementById("place-difficulty").textContent = `${place.difficulty || "Easy"} · ${place.ageGroup || "All Ages"}`;
+  document.getElementById("place-difficulty").textContent = `${place.difficulty || "Easy"}  ${place.ageGroup || "All Ages"}`;
 
-  document.getElementById("place-price").textContent = place.price ? `£${place.price}` : "Free";
+  document.getElementById("place-price").textContent = place.price ? `${place.price}` : "Free";
 
   const highlights = document.getElementById("place-highlights");
   highlights.innerHTML = "";
@@ -103,9 +93,8 @@ function renderPlace(place) {
   saveRecentlyViewed(place);
 }
 
-/* -------------------------------
-   Bookmark click -> open modal
--------------------------------- */
+//bookmark click to open modal
+
 document.addEventListener("click", (e) => {
   const saveBtn = e.target.closest("#save-btn");
   if (!saveBtn) return;
@@ -122,9 +111,9 @@ document.addEventListener("click", (e) => {
   });
 });
 
-/* -------------------------------
-   Tabs (Overview / Reviews)
--------------------------------- */
+
+//Tabs (Overview / Reviews)
+
 tabButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     tabButtons.forEach((b) => b.classList.remove("active"));
@@ -141,9 +130,8 @@ tabButtons.forEach((btn) => {
   });
 });
 
-/* -------------------------------
-   Save recently viewed
--------------------------------- */
+//Save recently viewed
+
 async function saveRecentlyViewed(place) {
   try {
     await fetch("/api/add-recently-viewed", {
@@ -161,9 +149,8 @@ async function saveRecentlyViewed(place) {
   }
 }
 
-/* -------------------------------
-   Load reviews
--------------------------------- */
+//Load reviews
+
 function loadReviews() {
   fetch(`/api/places/${placeId}/reviews`)
     .then((res) => res.json())
@@ -190,9 +177,9 @@ function loadReviews() {
     .catch((err) => console.error("Failed to load reviews", err));
 }
 
-/* -------------------------------
-   Submit review
--------------------------------- */
+
+//   Submit review
+
 if (reviewForm) {
   reviewForm.addEventListener("submit", async (e) => {
     e.preventDefault();

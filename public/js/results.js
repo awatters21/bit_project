@@ -1,6 +1,6 @@
-/* -------------------------------
-   Read search params
--------------------------------- */
+
+//Read search params
+
 const params = new URLSearchParams(window.location.search);
 
 const search = (params.get("search") || "").toLowerCase();
@@ -8,27 +8,27 @@ const locationParam = (params.get("location") || "").toLowerCase();
 const category = (params.get("category") || "").toLowerCase();
 const difficulty = (params.get("difficulty") || "").toLowerCase();
 
-/* -------------------------------
-   DOM elements + state
--------------------------------- */
+
+//   DOM elements + state
+
 const resultsContainer = document.getElementById("results");
 const locationTitle = document.getElementById("top-location");
 const saveListModal = new window.SaveListModal();
 
 let savedIDs = [];
 
-/* -------------------------------
-   Header text
--------------------------------- */
+
+//   Header text
+
 if (locationTitle) {
   locationTitle.textContent = locationParam
     ? `Places in ${params.get("location")}`
     : "Explore";
 }
 
-/* -------------------------------
-   Initial load
--------------------------------- */
+
+//   Initial load
+
 fetch("/api/saved/ids")
   .then((res) => res.json())
   .then((ids) => {
@@ -36,9 +36,9 @@ fetch("/api/saved/ids")
     loadPlaces();
   });
 
-/* -------------------------------
-   Load + render places
--------------------------------- */
+
+//   Load + render places
+
 function loadPlaces() {
   fetch("/api/places")
     .then((res) => res.json())
@@ -84,7 +84,7 @@ function loadPlaces() {
 
                 <div class="place-footer">
                   <span>${place.duration || "1-2 hours"}</span>
-                  <span>${place.difficulty || "Easy"} · ${place.ageGroup || "All Ages"}</span>
+                  <span>${place.difficulty || "Easy"}  ${place.ageGroup || "All Ages"}</span>
                 </div>
               </div>
             </div>
@@ -98,9 +98,9 @@ function loadPlaces() {
     });
 }
 
-/* -------------------------------
-   Card navigation
--------------------------------- */
+
+//   Card navigation
+
 document.addEventListener("click", (e) => {
   const card = e.target.closest(".place-card");
   if (!card || e.target.closest(".bookmark-btn")) return;
@@ -108,9 +108,8 @@ document.addEventListener("click", (e) => {
   window.location.href = `place.html?id=${card.dataset.id}`;
 });
 
-/* -------------------------------
-   Bookmark click
--------------------------------- */
+
+//   Bookmark click
 document.addEventListener("click", (e) => {
   const bookmarkBtn = e.target.closest(".bookmark-btn");
   if (!bookmarkBtn) return;

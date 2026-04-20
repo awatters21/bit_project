@@ -1,3 +1,4 @@
+// main user schema which includes user, saved, lists, reviews, achievements and all friend functions
 const mongoose = require("mongoose");
 
 const UserSchema = new mongoose.Schema(
@@ -9,7 +10,7 @@ const UserSchema = new mongoose.Schema(
     location: { type: String },
     fullname: String,
     bio: String,
-
+// place schema
     savedPlaces: [
       {
         place: {
@@ -22,7 +23,7 @@ const UserSchema = new mongoose.Schema(
         }
       }
     ],
-
+// saved list schema
     lists: {
       type: [
         {
@@ -31,7 +32,7 @@ const UserSchema = new mongoose.Schema(
       ],
       default: []
     },
-
+// recently viewed activities schema
     recentlyViewed: [
       {
         activityId: mongoose.Schema.Types.ObjectId,
@@ -43,7 +44,7 @@ const UserSchema = new mongoose.Schema(
         }
       }
     ],
-
+// user review schema
     reviews: [
       {
         activityId: mongoose.Schema.Types.ObjectId,
@@ -56,7 +57,7 @@ const UserSchema = new mongoose.Schema(
         }
       }
     ],
-
+// user achievement schema
     achievements: [
       {
         key: String,
@@ -69,7 +70,7 @@ const UserSchema = new mongoose.Schema(
         }
       }
     ],
-
+// all friend schemas
     friends: [
       {
         type: mongoose.Schema.Types.ObjectId,

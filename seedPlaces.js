@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Place = require('./models/Place');
 
+// database in JSON format for activity and card content
 const places = [
   {
     name: "Cave Hill Walk",

@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Place = require("../models/Place");
 
+// Place information getter
 router.get("/", async (req, res) => {
     const {search, location, category, difficulty } = req.query;
 
@@ -27,6 +28,7 @@ router.get("/", async (req, res) => {
     res.json(places);
 });
 
+// Place id getter
 router.get("/:id", async (req, res) => {
   const place = await Place.findById(req.params.id);
   res.json(place);

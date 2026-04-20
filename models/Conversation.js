@@ -1,3 +1,4 @@
+// user schema for firends chatbox
 const mongoose = require("mongoose");
 
 const ConversationSchema = new mongoose.Schema(

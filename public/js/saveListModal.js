@@ -1,6 +1,8 @@
 (function () {
+  // reusable save-to-list modal used across pages
   class SaveListModal {
     constructor() {
+      // ensure shared modal/toast elements exist in DOM
       this.ensureMarkup();
 
       this.popup = document.getElementById("save-popup");
@@ -20,6 +22,7 @@
       this.bindEvents();
     }
 
+    // create modal markup only if missing/incomplete
     ensureMarkup() {
       let popup = document.getElementById("save-popup");
       const requiredIds = [
@@ -72,6 +75,7 @@
       }
     }
 
+    // bind one-time modal interactions
     bindEvents() {
       this.closePopupBtn.addEventListener("click", () => this.close());
 
@@ -115,6 +119,7 @@
       });
     }
 
+    // open modal for a specific place and preload saved state
     async open({ placeId, triggerEl = null, onSavedChange = null }) {
       if (!placeId) return;
 
@@ -139,10 +144,12 @@
       this.newListInput.focus();
     }
 
+    // close modal UI
     close() {
       this.popup.classList.add("hidden");
     }
 
+    // load available lists and render radio selection rows
     async loadLists(activeListId) {
       try {
         const res = await fetch("/api/lists");
@@ -175,6 +182,7 @@
       }
     }
 
+    // create a new user list from input value
     async createList() {
       const name = this.newListInput.value.trim();
       if (!name) return;
@@ -201,6 +209,7 @@
       }
     }
 
+    // delete a list and update local saved/selected state
     async deleteList(listId) {
       try {
         const res = await fetch(`/api/lists/${listId}`, { method: "DELETE" });
@@ -227,6 +236,7 @@
       }
     }
 
+    // toggle current place saved status for selected list
     async saveOrRemove() {
       if (!this.selectedPlaceId) return;
 
@@ -268,6 +278,7 @@
       }
     }
 
+    // notify caller so page-level UI can sync bookmark state
     notifySavedChange(saved, listId) {
       if (typeof this.onSavedChange === "function") {
         this.onSavedChange({
@@ -279,6 +290,7 @@
       }
     }
 
+    // switch primary button text based on current selection
     updateToggleLabel() {
       const shouldRemove =
         this.currentSavedListId &&
@@ -295,6 +307,7 @@
       });
     }
 
+    // short-lived feedback toast for save/list actions
     showToast(message) {
       if (!this.toast) return;
 
@@ -308,6 +321,7 @@
       }, 2000);
     }
 
+    // escape dynamic text before injecting into HTML
     escapeHtml(value) {
       return String(value)
         .replaceAll("&", "&amp;")
@@ -318,5 +332,6 @@
     }
   }
 
+  // expose class globally for page scripts
   window.SaveListModal = SaveListModal;
 })();

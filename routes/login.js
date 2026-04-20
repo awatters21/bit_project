@@ -22,6 +22,6 @@ app.post('/login', async (req, res) => {
         }
     };
 
-    // ✅ Redirect after login
+    // Redirect after login
     res.redirect('/profile.html');
 });

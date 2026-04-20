@@ -2,9 +2,9 @@ const container = document.getElementById("saved-results");
 const noSavedMsg = document.getElementById("no-saved-msg");
 const saveListModal = new window.SaveListModal();
 
-/* -------------------------------
-   Load saved places grouped by list
--------------------------------- */
+
+//   Load saved places grouped by list
+
 async function loadSaved() {
   const res = await fetch("/api/saved/grouped");
   const data = await res.json();
@@ -48,7 +48,7 @@ async function loadSaved() {
 
                         <div class="place-footer">
                           <span>${place.duration || "1-2 hours"}</span>
-                          <span>${place.difficulty || "Easy"} · ${place.ageGroup || "All Ages"}</span>
+                          <span>${place.difficulty || "Easy"}  ${place.ageGroup || "All Ages"}</span>
                         </div>
                       </div>
                     </div>
@@ -63,9 +63,9 @@ async function loadSaved() {
     .join("");
 }
 
-/* -------------------------------
-   Bookmark click -> open modal
--------------------------------- */
+
+//Bookmark click -> open modal
+
 document.addEventListener("click", (e) => {
   const bookmarkBtn = e.target.closest(".bookmark-btn");
   if (!bookmarkBtn) return;
@@ -82,9 +82,8 @@ document.addEventListener("click", (e) => {
   });
 });
 
-/* -------------------------------
-   Initial load
--------------------------------- */
+//   Initial load
+
 loadSaved();
 
 
