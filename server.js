@@ -10,7 +10,7 @@ const Conversation = require('./models/Conversation');
 
 const app = express();
 
-/* ===== Achievement Configuration ===== */
+// Achievement Configuration
 const ACHIEVEMENT_DEFINITIONS = [
   {
     key: "first_save",
@@ -70,7 +70,7 @@ const ACHIEVEMENT_DEFINITIONS = [
   }
 ];
 
-/* ===== Helper Functions ===== */
+// Helper Functions
 
 // Ensure expected user arrays always exist before calculations/mutations.
 function normalizeUserData(user) {
@@ -212,7 +212,7 @@ async function getOrCreateConversation(userIdA, userIdB) {
   return conversation;
 }
 
-/* ===== Middleware ===== */
+// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -226,7 +226,7 @@ app.use(
 
 app.use(express.static('public'));
 
-/* ===== Database Connection ===== */
+// Database Connection
 mongoose.connect('mongodb://127.0.0.1:27017/bit_project', {
   useNewUrlParser: true,
   useUnifiedTopology: true
@@ -238,16 +238,16 @@ mongoose.connect('mongodb://127.0.0.1:27017/bit_project', {
 })
 .catch(err => console.error('MongoDB connection error:', err));
 
-/* ===== Auth Guard ===== */
+// Auth Guard
 function ensureAuthenticated(req, res, next) {
   if (!req.session.userId) return res.redirect('/landingpage.html');
   next();
 }
 
-/* ===== Core Routes ===== */
+// Core Routes
 app.get('/', (req, res) => res.redirect('/landingpage.html'));
 
-/* ===== Authentication ===== */
+//Authentication
 app.post('/signup', async (req, res) => {
   const { username, password, email, age, location } = req.body;
 
@@ -301,7 +301,7 @@ app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/landingpage.html'));
 });
 
-/* ===== Profile and Places API ===== */
+// Profile and Places API
 app.get('/api/me', async (req, res) => {
   try {
     const userId = req.session.userId;
@@ -381,7 +381,7 @@ app.get('/map', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'map.html'));
 });
 
-/* ===== Saved Places and Lists API ===== */
+//Saved Places and Lists API
 
 // Toggle place saved state for a specific list.
 app.post("/api/saved/toggle", async (req, res) => {
@@ -462,7 +462,7 @@ app.get("/api/saved/ids", async (req, res) => {
 
 });
 
-/* ===== Reviews and Activity History API ===== */
+// Reviews and Activity History API
 
 // Lightweight profile payload used by review form autofill.
 app.get("/api/profile", async (req, res) => {
@@ -626,7 +626,7 @@ app.get('/api/achievements', async (req, res) => {
 });
 
 
-/* ===== Social: Friends and Chat API ===== */
+// Social: Friends and Chat API
 app.get('/api/users/search', async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
 
