@@ -39,10 +39,16 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     const mode = params.get("mode") === "login" ? "login" : "signup";
+    const next = params.get("next");
 
     const signupForm = document.getElementById("signupForm");
     const loginForm = document.getElementById("loginForm");
     const switchLink = document.getElementById("authSwitchLink");
+
+    if (next && next.startsWith("/")) {
+      signupForm.action = `/signup?next=${encodeURIComponent(next)}`;
+      loginForm.action = `/login?next=${encodeURIComponent(next)}`;
+    }
 
     function setActiveTab(tab) {
       const showingSignup = tab === "signup";

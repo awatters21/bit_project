@@ -34,10 +34,71 @@
   window.setTheme = setTheme;
   window.getTheme = getTheme;
 
+  function setupMobileNavigation() {
+    const nav = document.querySelector(".navbar.tm-top-bar");
+    const navList = nav ? nav.querySelector(".navbar-nav") : null;
+    if (!nav || !navList || nav.querySelector(".mobile-menu-toggle")) return;
+
+    const menuButton = document.createElement("button");
+    menuButton.className = "mobile-menu-toggle";
+    menuButton.type = "button";
+    menuButton.setAttribute("aria-label", "Open navigation menu");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.innerHTML = "<span></span><span></span><span></span>";
+
+    const backdrop = document.createElement("button");
+    backdrop.className = "mobile-nav-backdrop";
+    backdrop.type = "button";
+    backdrop.setAttribute("aria-label", "Close navigation menu");
+
+    nav.insertBefore(menuButton, navList);
+    document.body.appendChild(backdrop);
+
+    const closeMenu = () => {
+      document.body.classList.remove("mobile-nav-open");
+      menuButton.setAttribute("aria-expanded", "false");
+    };
+
+    menuButton.addEventListener("click", () => {
+      const isOpen = document.body.classList.toggle("mobile-nav-open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    backdrop.addEventListener("click", closeMenu);
+    navList.addEventListener("click", (event) => {
+      if (event.target.closest("a")) closeMenu();
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+  }
+
+  function setupInstallableApp() {
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = "/manifest.json";
+      document.head.appendChild(manifestLink);
+    }
+
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+      });
+    }
+  }
+
   // apply theme immediately or once DOM is ready
   if (document.body) {
     applyTheme(preferredTheme());
+    setupMobileNavigation();
+    setupInstallableApp();
   } else {
-    document.addEventListener("DOMContentLoaded", () => applyTheme(preferredTheme()));
+    document.addEventListener("DOMContentLoaded", () => {
+      applyTheme(preferredTheme());
+      setupMobileNavigation();
+      setupInstallableApp();
+    });
   }
 })();
