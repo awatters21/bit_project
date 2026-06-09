@@ -22,6 +22,20 @@
       this.bindEvents();
     }
 
+    redirectToAuth() {
+      const next = `${window.location.pathname}${window.location.search}`;
+      window.location.href = `/landingpage.html?mode=login&next=${encodeURIComponent(next)}`;
+    }
+
+    async parseJsonOrRedirect(res) {
+      if (res.status === 401) {
+        this.redirectToAuth();
+        return null;
+      }
+
+      return res.json();
+    }
+
     // create modal markup only if missing/incomplete
     ensureMarkup() {
       let popup = document.getElementById("save-popup");
@@ -131,7 +145,8 @@
 
       try {
         const res = await fetch(`/api/saved/list/${placeId}`);
-        const data = await res.json();
+        const data = await this.parseJsonOrRedirect(res);
+        if (!data) return;
         this.currentSavedListId = data.listId || null;
         this.selectedListId = this.currentSavedListId;
       } catch (err) {
@@ -153,7 +168,8 @@
     async loadLists(activeListId) {
       try {
         const res = await fetch("/api/lists");
-        const lists = await res.json();
+        const lists = await this.parseJsonOrRedirect(res);
+        if (!lists) return;
 
         this.listsContainer.innerHTML = "";
 
@@ -194,6 +210,11 @@
           body: JSON.stringify({ name })
         });
 
+        if (res.status === 401) {
+          this.redirectToAuth();
+          return;
+        }
+
         if (!res.ok) throw new Error("Failed to create list");
 
         const created = await res.json();
@@ -213,6 +234,11 @@
     async deleteList(listId) {
       try {
         const res = await fetch(`/api/lists/${listId}`, { method: "DELETE" });
+        if (res.status === 401) {
+          this.redirectToAuth();
+          return;
+        }
+
         if (!res.ok) throw new Error("Failed to delete list");
 
         if (this.selectedListId === listId) {
@@ -254,6 +280,11 @@
             listId: this.selectedListId
           })
         });
+
+        if (res.status === 401) {
+          this.redirectToAuth();
+          return;
+        }
 
         if (!res.ok) throw new Error("Failed to save place");
 

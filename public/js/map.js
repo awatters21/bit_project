@@ -5,8 +5,10 @@
     container: "map",
     style: "https://api.maptiler.com/maps/outdoor/style.json?key=hA0jSI2CHGXJHjooWumw",
     center: [-6.5, 54.6], // map loads into northern ireland
-    zoom: 7
+    zoom: window.innerWidth < 700 ? 6.35 : 7
   });
+
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 // DOM elements
   const sidebar = document.getElementById("sidebar");
   const sidebarContent = document.getElementById("sidebar-content");
@@ -24,6 +26,7 @@
   closeSidebar.addEventListener("click", () => {
     sidebar.classList.remove("open");
     removeHighlight();
+    setTimeout(() => map.resize(), 320);
   });
 
   loadPlaces();
@@ -55,7 +58,7 @@
         marker.getElement().addEventListener("click", () => {
           showSidebar([cardHTML]);
           highlightMarker({ element: el });
-          map.flyTo({ center: place.geo.coordinates, zoom: 14 });
+          map.flyTo({ center: place.geo.coordinates, zoom: window.innerWidth < 700 ? 11.4 : 14 });
         });
 
         allMarkers.push({
@@ -68,6 +71,14 @@
           data: place
         });
       });
+
+      if (window.innerWidth < 700 && allMarkers.length) {
+        const northernIrelandBounds = new maplibregl.LngLatBounds(
+          [-8.25, 54.0],
+          [-5.35, 55.35]
+        );
+        map.fitBounds(northernIrelandBounds, { padding: 28, duration: 0 });
+      }
     } catch (err) {
       console.error("Error loading places:", err);
     }
@@ -104,6 +115,7 @@
   function showSidebar(cards) {
     sidebarContent.innerHTML = cards.join("");
     sidebar.classList.add("open");
+    setTimeout(() => map.resize(), 320);
 
     const cardElements = sidebarContent.querySelectorAll(".place-card");
 
@@ -125,7 +137,7 @@
         const markerObj = allMarkers.find((m) => m.name === name);
         if (markerObj) {
           highlightMarker(markerObj);
-          map.flyTo({ center: markerObj.coordinates, zoom: 14 });
+          map.flyTo({ center: markerObj.coordinates, zoom: window.innerWidth < 700 ? 12 : 14 });
         }
       });
 
@@ -199,7 +211,7 @@
         (b, item) => b.extend(item.coordinates),
         new maplibregl.LngLatBounds(matches[0].coordinates, matches[0].coordinates)
       );
-      map.fitBounds(bounds, { padding: 50 });
+      map.fitBounds(bounds, { padding: window.innerWidth < 700 ? 28 : 50 });
     }
   });
 // requires active click of searchbar enter
@@ -236,6 +248,8 @@
       }
     });
   });
+
+  window.addEventListener("resize", () => map.resize());
 })();
 
 

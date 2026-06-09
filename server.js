@@ -218,7 +218,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(
   session({
-    secret: 'secret',
+    secret: process.env.SESSION_SECRET || 'secret',
     resave: false,
     saveUninitialized: false
   })
@@ -227,7 +227,7 @@ app.use(
 app.use(express.static('public'));
 
 // Database Connection
-mongoose.connect('mongodb://127.0.0.1:27017/bit_project', {
+mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/bit_project', {
   useNewUrlParser: true,
   useUnifiedTopology: true
 })
@@ -250,6 +250,9 @@ app.get('/', (req, res) => res.redirect('/landingpage.html'));
 //Authentication
 app.post('/signup', async (req, res) => {
   const { username, password, email, age, location } = req.body;
+  const next = typeof req.query.next === 'string' && req.query.next.startsWith('/')
+    ? req.query.next
+    : '/homepage.html';
 
   if (!username || username.trim().length < 3)
     return res.status(400).send('Username must be at least 3 characters');
@@ -273,7 +276,7 @@ app.post('/signup', async (req, res) => {
     });
 
     req.session.userId = user._id;
-    res.redirect('/homepage.html');
+    res.redirect(next);
   } catch (err) {
     console.error(err);
     res.status(500).send('Signup failed');
@@ -282,6 +285,9 @@ app.post('/signup', async (req, res) => {
 
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
+  const next = typeof req.query.next === 'string' && req.query.next.startsWith('/')
+    ? req.query.next
+    : '/homepage.html';
   try {
     const user = await User.findOne({ username: username.trim() });
     if (!user) return res.status(401).send('Invalid credentials');
@@ -290,7 +296,7 @@ app.post('/login', async (req, res) => {
     if (!match) return res.status(401).send('Invalid credentials');
 
     req.session.userId = user._id;
-    res.redirect('/homepage.html');
+    res.redirect(next);
   } catch (err) {
     console.error(err);
     res.status(500).send('Login failed');
@@ -379,6 +385,10 @@ app.get('/api/places', async (req, res) => {
 // Serve map page directly.
 app.get('/map', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'map.html'));
+});
+
+app.get('/device-preview', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'device-preview.html'));
 });
 
 //Saved Places and Lists API
@@ -873,6 +883,9 @@ app.post('/api/chats/:friendId', async (req, res) => {
 
 // Return all saved lists for the logged-in user.
 app.get("/api/lists", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: "Not logged in" });
+  }
 
   const user = await User.findById(req.session.userId);
 
@@ -886,6 +899,9 @@ app.get("/api/lists", async (req, res) => {
 
 // Create a new saved list for the logged-in user.
 app.post("/api/lists", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: "Not logged in" });
+  }
 
   const { name } = req.body;
 
@@ -939,6 +955,9 @@ app.get("/api/saved/grouped", async (req, res) => {
 
 // Delete a list and any saved places associated with it.
 app.delete("/api/lists/:id", async (req,res)=>{
+if (!req.session.userId) {
+return res.status(401).json({ error: "Not logged in" });
+}
 
 const user = await User.findById(req.session.userId);
 
@@ -961,7 +980,7 @@ res.json({success:true});
 app.get("/api/saved/list/:placeId", async (req,res)=>{
 
 if(!req.session.userId){
-return res.json({});
+return res.status(401).json({ error: "Not logged in" });
 }
 
 const user = await User.findById(req.session.userId);

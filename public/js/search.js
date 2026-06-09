@@ -20,11 +20,6 @@ document.getElementById("searchBtn").addEventListener("click", () => {
     const search = document.getElementById("searchInput").value;
     const location = document.getElementById("locationInput").value;
 
-    if (!location) {
-    alert("Please enter a location");
-    return;
-    }
-
     const params = new URLSearchParams ({
         search,
         location,

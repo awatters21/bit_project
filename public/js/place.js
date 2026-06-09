@@ -34,8 +34,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!nameField) return;
 
   fetch("/api/profile")
-    .then((res) => res.json())
+    .then((res) => (res.status === 401 ? null : res.json()))
     .then((user) => {
+      if (!user) return;
       loggedInUsername = user.username || "";
       nameField.value = loggedInUsername;
       nameField.readOnly = true;
@@ -183,6 +184,12 @@ function loadReviews() {
 if (reviewForm) {
   reviewForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    if (!loggedInUsername) {
+      const next = `${window.location.pathname}${window.location.search}`;
+      window.location.href = `/landingpage.html?mode=login&next=${encodeURIComponent(next)}`;
+      return;
+    }
 
     const rating = document.getElementById("review-rating").value;
     const comment = document.getElementById("review-comment").value.trim();
