@@ -3,7 +3,7 @@
 (function () {
   const map = new maplibregl.Map({
     container: "map",
-    style: "https://api.maptiler.com/maps/outdoor/style.json?key=hA0jSI2CHGXJHjooWumw",
+    style: window.EXPLORENI_MAP_STYLE || "https://demotiles.maplibre.org/style.json",
     center: [-6.5, 54.6], // map loads into northern ireland
     zoom: window.innerWidth < 700 ? 6.35 : 7
   });

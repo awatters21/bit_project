@@ -2,7 +2,7 @@
 
 ## Current state
 
-There are no automated tests or test scripts in the repository yet. Jest, Supertest and React Testing Library are planned but not installed. `npm run build` verifies the React client compiles, but it is not a substitute for functional tests.
+Jest is configured for unit tests. Current coverage exercises signup validation and safe post-auth redirect paths. Supertest is installed but no integration tests exist yet. `npm run build` verifies the React client compiles, but it is not a substitute for functional tests.
 
 ## Planned test layers
 
@@ -11,4 +11,4 @@ There are no automated tests or test scripts in the repository yet. Jest, Supert
 - **Client:** test shared API behavior and critical responsive/mobile flows as their clients are added.
 - **CI:** install from lockfile, run automated checks, and report failures on pull requests to the development branch.
 
-Tests must use disposable test data and never connect to production Atlas. Provide test-only secrets through the test environment. A later backend extraction stage should introduce the harness before route refactors so existing behavior can be captured.
+Run tests with `npm test`. Tests must use disposable test data and never connect to production Atlas. Provide test-only secrets through the test environment. A later backend extraction stage should introduce an importable app and isolated MongoDB test database before route integration tests are added.

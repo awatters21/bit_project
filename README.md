@@ -30,8 +30,8 @@ Requirements: Node.js 20.19+ (or 22.12+) and npm, plus a reachable MongoDB insta
 
 ```sh
 npm install
-export MONGO_URI='mongodb://127.0.0.1:27017/bit_project'
-export SESSION_SECRET="$(openssl rand -hex 32)"
+cp .env.example .env
+# Edit .env and set your MongoDB URI and a private random session secret.
 npm start
 ```
 

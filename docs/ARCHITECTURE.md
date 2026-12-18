@@ -13,7 +13,7 @@ The legacy UI consists of HTML pages for landing, home, results, maps, place det
 - `Review`: place reference, display name, rating, comment and timestamps.
 - `Conversation`: two participant references and embedded messages.
 
-Signup hashes passwords with bcrypt and login compares hashes. Authentication is a server-side Express session stored in the default in-memory store; the session secret currently falls back to the literal `secret`. The static browser app relies on same-origin session cookies. This is not yet suitable for horizontally scaled production or independent native clients.
+Signup hashes passwords with bcrypt and login compares hashes. Authentication is a server-side Express session stored in the default in-memory store; the session secret is loaded from `.env`/process environment, with a development-only fallback. Cookies are httpOnly, sameSite=lax, and secure in production. The static browser app relies on same-origin session cookies. This is not yet suitable for horizontally scaled production or independent native clients.
 
 ## Target direction
 
@@ -25,9 +25,9 @@ Keep a Node/Express REST API as the shared boundary for React web and Expo clien
 - Unmounted route files are stale/broken; review route uses undefined identifiers and has malformed structure.
 - Route-level async error handling and validation are inconsistent; some handlers accept invalid IDs or missing user records.
 - Saved endpoints return an empty array/object when logged out, while other endpoints return 401.
-- Session secret fallback, default MemoryStore, missing secure cookie policy, CSRF protection and rate limiting need production review.
+- Default MemoryStore, CSRF protection and rate limiting need production review.
 - `express-session` does not configure a shared store; production replicas would not share sessions.
 - Static server uses a relative `public` path and fixed port; configuration is not environment-specific.
-- No automated test scripts, test dependencies or CI are present. Vite provides a production build for the React entry only.
+- Unit tests cover signup validation and redirect safety. API integration tests and CI are still absent. Vite provides a production build for the React entry only.
 - React discovery is an initial migration slice; it does not yet replace legacy saved/profile/auth/map workflows. No Expo client exists.
 - Review creation and user review history are separate writes, so partial failures can leave inconsistent data.

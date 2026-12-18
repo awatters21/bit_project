@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
 const mongoose = require('mongoose');
@@ -7,6 +8,11 @@ const bcrypt = require('bcryptjs');
 const User = require('./models/User');
 const Place = require('./models/Place');
 const Conversation = require('./models/Conversation');
+const { validateSignup, safeReturnPath } = require('./lib/authValidation');
+
+if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+  throw new Error('SESSION_SECRET must be configured in production');
+}
 
 const app = express();
 
@@ -218,13 +224,23 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || 'secret',
+    secret: process.env.SESSION_SECRET || 'local-development-only-change-me',
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 1000 * 60 * 60 * 24 * 7
+    }
   })
 );
 
 app.use(express.static('public'));
+app.get('/map-config.js', (_req, res) => {
+  const styleUrl = process.env.MAP_STYLE_URL || 'https://demotiles.maplibre.org/style.json';
+  res.type('application/javascript').send(`window.EXPLORENI_MAP_STYLE = ${JSON.stringify(styleUrl)};`);
+});
 
 // Database Connection
 mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/bit_project', {
@@ -234,7 +250,7 @@ mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/bit_project
 .then(() => {
   console.log('Connected to MongoDB');
   // Start the server only after MongoDB is connected.
-  app.listen(3000, () => console.log(`Server running at http://localhost:3000`));
+  app.listen(Number(process.env.PORT) || 3000, () => console.log(`Server running at http://localhost:${Number(process.env.PORT) || 3000}`));
 })
 .catch(err => console.error('MongoDB connection error:', err));
 
@@ -250,17 +266,9 @@ app.get('/', (req, res) => res.redirect('/landingpage.html'));
 //Authentication
 app.post('/signup', async (req, res) => {
   const { username, password, email, age, location } = req.body;
-  const next = typeof req.query.next === 'string' && req.query.next.startsWith('/')
-    ? req.query.next
-    : '/homepage.html';
-
-  if (!username || username.trim().length < 3)
-    return res.status(400).send('Username must be at least 3 characters');
-
-  if (age < 16) return res.status(400).send('You must be older than 16');
-
-  const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-  if (!passwordPattern.test(password)) return res.status(400).send('Password must be strong');
+  const next = safeReturnPath(req.query.next);
+  const validationError = validateSignup({ username, password, age, email });
+  if (validationError) return res.status(400).send(validationError);
 
   try {
     const existing = await User.findOne({ username: username.trim() });
@@ -275,8 +283,11 @@ app.post('/signup', async (req, res) => {
       location
     });
 
-    req.session.userId = user._id;
-    res.redirect(next);
+    req.session.regenerate((sessionError) => {
+      if (sessionError) return res.status(500).send('Signup failed');
+      req.session.userId = user._id;
+      req.session.save(() => res.redirect(next));
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send('Signup failed');
@@ -285,18 +296,22 @@ app.post('/signup', async (req, res) => {
 
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
-  const next = typeof req.query.next === 'string' && req.query.next.startsWith('/')
-    ? req.query.next
-    : '/homepage.html';
+  const next = safeReturnPath(req.query.next);
   try {
+    if (typeof username !== 'string' || typeof password !== 'string') {
+      return res.status(401).send('Invalid credentials');
+    }
     const user = await User.findOne({ username: username.trim() });
     if (!user) return res.status(401).send('Invalid credentials');
 
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).send('Invalid credentials');
 
-    req.session.userId = user._id;
-    res.redirect(next);
+    req.session.regenerate((sessionError) => {
+      if (sessionError) return res.status(500).send('Login failed');
+      req.session.userId = user._id;
+      req.session.save(() => res.redirect(next));
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send('Login failed');
