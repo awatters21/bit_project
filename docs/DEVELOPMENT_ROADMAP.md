@@ -2,14 +2,14 @@
 
 ## Current baseline
 
-ExploreNI is a server-rendered-by-static-files application: Express serves HTML, CSS and browser JavaScript from `public/`; the same `server.js` contains page routes, REST-like handlers and persistence logic. MongoDB is accessed through Mongoose. The repository has no build system, automated tests, CI pipeline, deployment configuration or mobile app. See [ARCHITECTURE.md](ARCHITECTURE.md) for the reviewed functionality and issues.
+ExploreNI is transitioning from Express-served static pages to a React/Vite web client. The new React discovery home is connected to the current places API; legacy pages continue to provide existing workflows. The server and data layer remain monolithic. See [ARCHITECTURE.md](ARCHITECTURE.md) for functionality and known issues.
 
 ## Stages
 
 1. **Baseline and documentation (complete):** inventory the current app, record architecture, local setup, deployment assumptions and testing plan. Keep existing browser flows as the compatibility baseline.
 2. **Backend hardening and API extraction:** split app creation, database startup, middleware and route modules; make startup environment-driven; use secure session configuration, validation, centralized errors and consistent JSON responses. Preserve redirects for existing form submissions while adding API-friendly auth responses.
 3. **API and integration coverage:** establish Jest/Supertest, injectable app/database dependencies and isolated test data. Cover public place browsing, authentication, saved lists, reviews and access control before moving routes.
-4. **Responsive web client (in progress):** retain existing page behavior and assets while improving small-screen navigation, layout and accessibility. Gradually move shared data access to the API contract.
+4. **Responsive web client (in progress):** Vite/React discovery home now consumes `/api/places`, provides responsive cards and search, and links to preserved legacy workflows. Continue migrating results, detail, saved, profile, authentication and map experiences.
 5. **Expo mobile foundation:** add a separate Expo client, shared API configuration/client, login and place browsing. Keep platform-specific UI independent and use MapLibre-compatible native mapping after platform support is verified.
 6. **Delivery and operations:** add GitHub Actions checks, environment examples, Render API and Vercel web deployment instructions, health checks and production configuration. Deploy only with owner approval.
 

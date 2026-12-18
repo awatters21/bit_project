@@ -2,7 +2,7 @@
 
 ## Current state
 
-There are no automated tests or test scripts in the repository. Jest and Supertest are target dependencies, not yet installed. No tests were run as part of this documentation stage.
+There are no automated tests or test scripts in the repository yet. Jest, Supertest and React Testing Library are planned but not installed. `npm run build` verifies the React client compiles, but it is not a substitute for functional tests.
 
 ## Planned test layers
 

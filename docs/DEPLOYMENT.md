@@ -1,6 +1,6 @@
 # Deployment
 
-Production deployment is not configured yet. Do not deploy without the repository owner's approval.
+Production deployment is not configured yet. The React app builds into `dist/`, but Express does not serve the build and there is no Vercel rewrite/configuration yet. Do not deploy without the repository owner's approval.
 
 ## Intended services
 

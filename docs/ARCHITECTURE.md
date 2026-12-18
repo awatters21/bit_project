@@ -4,7 +4,7 @@
 
 `server.js` is currently both the Express application and process entry point. It connects to MongoDB using Mongoose, then listens on port 3000. It serves the static site in `public/` and defines most `/api` handlers inline. `routes/places.js` and `routes/login.js` are not mounted; `routes/review.js` references undefined app/model variables and is not usable as a module. Browser code calls same-origin endpoints with `fetch`.
 
-The UI consists of HTML pages for landing, home, results, maps, place detail, saved activities and profile. Browser scripts implement filtering, map rendering, list management, profile/social workflows and theme behavior. `maplibre-gl` is a server dependency while map-related browser code is under `public/js`.
+The legacy UI consists of HTML pages for landing, home, results, maps, place detail, saved activities and profile. Browser scripts implement filtering, map rendering, list management, profile/social workflows and theme behavior. The new React/Vite discovery home is defined in root `index.html` and `src/`; it consumes `/api/places` and links to the existing routes during gradual migration. Vite proxies API and legacy-route requests to Express during local development.
 
 ## Data and authentication
 
@@ -28,6 +28,6 @@ Keep a Node/Express REST API as the shared boundary for React web and Expo clien
 - Session secret fallback, default MemoryStore, missing secure cookie policy, CSRF protection and rate limiting need production review.
 - `express-session` does not configure a shared store; production replicas would not share sessions.
 - Static server uses a relative `public` path and fixed port; configuration is not environment-specific.
-- No test scripts, test dependencies, CI or deployment manifests are present.
-- Existing browser assets need responsive/accessibility review; no React or Expo client exists yet.
+- No automated test scripts, test dependencies or CI are present. Vite provides a production build for the React entry only.
+- React discovery is an initial migration slice; it does not yet replace legacy saved/profile/auth/map workflows. No Expo client exists.
 - Review creation and user review history are separate writes, so partial failures can leave inconsistent data.

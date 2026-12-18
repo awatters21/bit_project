@@ -1,5 +1,6 @@
-# bit_project
-A full-stack explorer app that allows users to explore activities throughout Northern Ireland in order to encourage an active society and to increase social sustainability. Uses HTML, CSS, API's, MongoDB and JavaScript
+# ExploreNI
+
+ExploreNI helps people discover activities and places across Northern Ireland. The repository currently contains the original Express-served HTML/JavaScript app and a React discovery frontend introduced incrementally.
 
 ## Features
 - User Authentication
@@ -12,21 +13,37 @@ A full-stack explorer app that allows users to explore activities throughout Nor
 - Full stack review feature
 
 
-## Tech Stack
-- Frontend: HTML, CSS, JavaScript
--  Backend: Node.js, Express
--  Database: MongoDB
+## Current stack
+
+- Legacy web: HTML, CSS and browser JavaScript in `public/`.
+- New web: React 19 and Vite in `src/`, consuming the existing Express places endpoint.
+- Backend: Node.js, Express and Mongoose.
+- Database: MongoDB, local or MongoDB Atlas.
+- Map: MapLibre GL JS on the existing map page.
+
+The React interface is responsive mobile web. A native iOS/Android app has not yet been created.
 
 
-## Installation 
-1. Clone the repository
-   git clone hhtps://github.com/awatters21/bit_project.git
-2. Install Dependencies
-   npm install
-3. Start the server
-   node server.js
-4. Open browser at:
-   http://localhost:3000
+## Quick start on macOS
+
+Requirements: Node.js 20.19+ (or 22.12+) and npm, plus a reachable MongoDB instance.
+
+```sh
+npm install
+export MONGO_URI='mongodb://127.0.0.1:27017/bit_project'
+export SESSION_SECRET="$(openssl rand -hex 32)"
+npm start
+```
+
+In a second Terminal window, from the repository directory:
+
+```sh
+npm run dev
+```
+
+Open the React discovery page at <http://localhost:5173>. The original app remains at <http://localhost:3000>. See [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) for Atlas and phone preview instructions.
+
+Build the React client with `npm run build`. Jest/Supertest automation and a native Expo client are still outstanding.
 
 
 ## API Endpoints
@@ -53,18 +70,13 @@ A full-stack explorer app that allows users to explore activities throughout Nor
 - `POST /api/places/:id/reviews` – Creates new review for place
 
 
-## Folder Structure
-- models
--  public
-    - img
-    - js
-    - style.css
-    - html
-- routes
-- package.json
-- seedPlaces.js
-- server.js
-- README.md
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Local setup](docs/LOCAL_SETUP.md)
+- [Testing](docs/TESTING.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 
 
 
