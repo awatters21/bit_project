@@ -9,7 +9,7 @@ ExploreNI is a server-rendered-by-static-files application: Express serves HTML,
 1. **Baseline and documentation (complete):** inventory the current app, record architecture, local setup, deployment assumptions and testing plan. Keep existing browser flows as the compatibility baseline.
 2. **Backend hardening and API extraction:** split app creation, database startup, middleware and route modules; make startup environment-driven; use secure session configuration, validation, centralized errors and consistent JSON responses. Preserve redirects for existing form submissions while adding API-friendly auth responses.
 3. **API and integration coverage:** establish Jest/Supertest, injectable app/database dependencies and isolated test data. Cover public place browsing, authentication, saved lists, reviews and access control before moving routes.
-4. **Responsive web client:** retain existing page behavior and assets while improving small-screen navigation, layout and accessibility. Gradually move shared data access to the API contract.
+4. **Responsive web client (in progress):** retain existing page behavior and assets while improving small-screen navigation, layout and accessibility. Gradually move shared data access to the API contract.
 5. **Expo mobile foundation:** add a separate Expo client, shared API configuration/client, login and place browsing. Keep platform-specific UI independent and use MapLibre-compatible native mapping after platform support is verified.
 6. **Delivery and operations:** add GitHub Actions checks, environment examples, Render API and Vercel web deployment instructions, health checks and production configuration. Deploy only with owner approval.
 

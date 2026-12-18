@@ -44,6 +44,8 @@
     menuButton.type = "button";
     menuButton.setAttribute("aria-label", "Open navigation menu");
     menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-controls", "primary-navigation");
+    navList.id = navList.id || "primary-navigation";
     menuButton.innerHTML = "<span></span><span></span><span></span>";
 
     const backdrop = document.createElement("button");
@@ -57,11 +59,14 @@
     const closeMenu = () => {
       document.body.classList.remove("mobile-nav-open");
       menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation menu");
     };
 
     menuButton.addEventListener("click", () => {
       const isOpen = document.body.classList.toggle("mobile-nav-open");
       menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+      if (isOpen) navList.querySelector("a")?.focus();
     });
 
     backdrop.addEventListener("click", closeMenu);
@@ -70,7 +75,14 @@
     });
 
     window.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape" && document.body.classList.contains("mobile-nav-open")) {
+        closeMenu();
+        menuButton.focus();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.matchMedia("(min-width: 701px)").matches) closeMenu();
     });
   }
 

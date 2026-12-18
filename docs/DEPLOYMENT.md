@@ -20,3 +20,7 @@ Build and deploy the React web client on Vercel with a production API base URL. 
 ## Outstanding deployment work
 
 No Render or Vercel configuration, CI workflow, production build, persistent session store, CORS policy, health endpoint or migration procedure exists yet. Confirm domain topology and mobile auth before enabling cross-origin production traffic. Perform deployment only after review and explicit owner approval.
+
+## Accessing configured connections
+
+There are no hosted Render, Vercel or Atlas connection details stored in this repository. Obtain deployment URLs and credentials from the account owner or hosting dashboards; do not place credentials in documentation, source, client configuration or chat. The current application uses `MONGO_URI` and `SESSION_SECRET` from its process environment, and MapLibre consumes its style/tile URL from the browser code. Local usage and Atlas network setup are described in [LOCAL_SETUP.md](LOCAL_SETUP.md). A web client hosted on another origin will require explicit CORS and cookie configuration before it can use this API.
