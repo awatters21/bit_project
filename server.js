@@ -237,6 +237,7 @@ app.use(
 );
 
 app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'dist')));
 app.get('/map-config.js', (_req, res) => {
   const styleUrl = process.env.MAP_STYLE_URL || 'https://demotiles.maplibre.org/style.json';
   res.type('application/javascript').send(`window.EXPLORENI_MAP_STYLE = ${JSON.stringify(styleUrl)};`);
@@ -261,7 +262,11 @@ function ensureAuthenticated(req, res, next) {
 }
 
 // Core Routes
-app.get('/', (req, res) => res.redirect('/landingpage.html'));
+app.get(['/', '/discover', '/saved', '/profile', '/account'], (_req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'), (err) => {
+    if (err) res.redirect('/landingpage.html');
+  });
+});
 
 //Authentication
 app.post('/signup', async (req, res) => {
@@ -319,7 +324,8 @@ app.post('/login', async (req, res) => {
 });
 
 app.get('/logout', (req, res) => {
-  req.session.destroy(() => res.redirect('/landingpage.html'));
+  const next = safeReturnPath(req.query.next, '/account');
+  req.session.destroy(() => res.redirect(next));
 });
 
 // Profile and Places API

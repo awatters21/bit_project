@@ -1,6 +1,6 @@
 # Deployment
 
-Production deployment is not configured yet. The React app builds into `dist/`, but Express does not serve the build and there is no Vercel rewrite/configuration yet. Do not deploy without the repository owner's approval.
+Production deployment is not configured yet. The React app builds into `dist/`; Express serves the built React routes after `npm run build`. There is no Vercel routing/configuration yet. Do not deploy without the repository owner's approval.
 
 ## Intended services
 
@@ -19,7 +19,7 @@ Build and deploy the React web client on Vercel with a production API base URL. 
 
 ## Outstanding deployment work
 
-No Render or Vercel configuration, CI workflow, production build, persistent session store, CORS policy, health endpoint or migration procedure exists yet. Confirm domain topology and mobile auth before enabling cross-origin production traffic. Perform deployment only after review and explicit owner approval.
+No Render or Vercel configuration, CI workflow, persistent session store, CORS policy, health endpoint or migration procedure exists yet. Confirm domain topology and mobile auth before enabling cross-origin production traffic. Perform deployment only after review and explicit owner approval.
 
 ## Accessing configured connections
 

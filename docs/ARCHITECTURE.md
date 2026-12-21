@@ -4,7 +4,7 @@
 
 `server.js` is currently both the Express application and process entry point. It connects to MongoDB using Mongoose, then listens on port 3000. It serves the static site in `public/` and defines most `/api` handlers inline. `routes/places.js` and `routes/login.js` are not mounted; `routes/review.js` references undefined app/model variables and is not usable as a module. Browser code calls same-origin endpoints with `fetch`.
 
-The legacy UI consists of HTML pages for landing, home, results, maps, place detail, saved activities and profile. Browser scripts implement filtering, map rendering, list management, profile/social workflows and theme behavior. The new React/Vite discovery home is defined in root `index.html` and `src/`; it consumes `/api/places` and links to the existing routes during gradual migration. Vite proxies API and legacy-route requests to Express during local development.
+The React/Vite UI in root `index.html` and `src/` serves home, discovery, saved, profile and account routes. It consumes existing `/api` endpoints and uses the same-origin session. Existing MapLibre map and detailed place/review UI remain in `public/` and are linked from the React shell; retained HTML pages use `modern.css` for visual consistency. Vite proxies API, auth and map/static requests to Express during development; Express serves the React `dist/` build when present.
 
 ## Data and authentication
 

@@ -23,6 +23,6 @@ describe('post-auth return path', () => {
   });
 
   test.each(['https://example.com', '//example.com', undefined])('rejects unsafe or missing path %s', (path) => {
-    expect(safeReturnPath(path)).toBe('/homepage.html');
+    expect(safeReturnPath(path)).toBe('/');
   });
 });

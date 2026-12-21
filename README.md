@@ -16,7 +16,7 @@ ExploreNI helps people discover activities and places across Northern Ireland. T
 ## Current stack
 
 - Legacy web: HTML, CSS and browser JavaScript in `public/`.
-- New web: React 19 and Vite in `src/`, consuming the existing Express places endpoint.
+- New web: React 19 and Vite in `src/`, consuming existing Express endpoints. Home, Explore, Saved, Profile and Account use modern React routes; the interactive map and full place details remain on maintained legacy pages.
 - Backend: Node.js, Express and Mongoose.
 - Database: MongoDB, local or MongoDB Atlas.
 - Map: MapLibre GL JS on the existing map page.
@@ -41,7 +41,7 @@ In a second Terminal window, from the repository directory:
 npm run dev
 ```
 
-Open the React discovery page at <http://localhost:5173>. The original app remains at <http://localhost:3000>. See [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) for Atlas and phone preview instructions.
+Open <http://localhost:5173> for the modern React routes. The same React build is served by Express at <http://localhost:3000> after `npm run build`. See [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) for Atlas and phone preview instructions.
 
 Build the React client with `npm run build`. Jest/Supertest automation and a native Expo client are still outstanding.
 

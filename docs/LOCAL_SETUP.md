@@ -8,7 +8,7 @@ Requirements: Node.js 20.19+ (or 22.12+) and npm, plus a reachable MongoDB insta
 2. Copy `.env.example` to `.env`, set your MongoDB URI, then replace `SESSION_SECRET` with a random value. The server loads `.env` automatically on startup. Keep the file private and untracked.
 3. Start the backend with `npm start`.
 4. In a second terminal, start the React development server with `npm run dev`.
-5. Open `http://localhost:5173` for the new React discovery page. The legacy application remains available at `http://localhost:3000`.
+5. Open `http://localhost:5173`. Home, Explore, Saved, Profile and Sign in now use the new React interface. Map and individual place details retain their existing pages with the updated styling.
 
 Example macOS terminal setup:
 
@@ -45,4 +45,4 @@ The intended setup has separate backend, React web and Expo mobile commands, eac
 
 ## Current limitations
 
-The package has only a `start` script. There are no test, lint, build, web-client or mobile-client scripts yet. Avoid running `seedPlaces.js` against shared data without reviewing its connection target and effects first.
+There is no Expo/mobile client or browser end-to-end suite yet. Avoid running `seedPlaces.js` against shared data without reviewing its connection target and effects first.
