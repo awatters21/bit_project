@@ -19,7 +19,7 @@ Build and deploy the React web client on Vercel with a production API base URL. 
 
 ## Outstanding deployment work
 
-No Render or Vercel configuration, CI workflow, persistent session store, CORS policy, health endpoint or migration procedure exists yet. Confirm domain topology and mobile auth before enabling cross-origin production traffic. Perform deployment only after review and explicit owner approval.
+No Render or Vercel configuration, CI workflow, CORS policy, health endpoint or migration procedure exists yet. MongoDB-backed sessions are configured, but production replica behavior still needs verification. Confirm domain topology and mobile auth before enabling cross-origin production traffic. Perform deployment only after review and explicit owner approval.
 
 ## Accessing configured connections
 

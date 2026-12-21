@@ -4,7 +4,7 @@
 
 `server.js` is currently both the Express application and process entry point. It connects to MongoDB using Mongoose, then listens on port 3000. It serves the static site in `public/` and defines most `/api` handlers inline. `routes/places.js` and `routes/login.js` are not mounted; `routes/review.js` references undefined app/model variables and is not usable as a module. Browser code calls same-origin endpoints with `fetch`.
 
-The React/Vite UI in root `index.html` and `src/` serves home, discovery, saved, profile and account routes. It consumes existing `/api` endpoints and uses the same-origin session. Existing MapLibre map and detailed place/review UI remain in `public/` and are linked from the React shell; retained HTML pages use `modern.css` for visual consistency. Vite proxies API, auth and map/static requests to Express during development; Express serves the React `dist/` build when present.
+The React/Vite UI in root `index.html` and `src/` serves home, discovery, saved, profile, account, map and place routes. MapLibre GL JS is bundled from the project dependency and receives its public style URL from `GET /api/map-config`. Place detail and review interactions use the same API services as other React pages. The expanded community profile remains in `public/profilepage.html` while its edit, achievements and friend-chat workflows are migrated. Vite proxies API, auth and legacy redirect requests to Express during development; Express serves the React `dist/` build when present.
 
 ## Data and authentication
 
@@ -13,7 +13,7 @@ The React/Vite UI in root `index.html` and `src/` serves home, discovery, saved,
 - `Review`: place reference, display name, rating, comment and timestamps.
 - `Conversation`: two participant references and embedded messages.
 
-Signup hashes passwords with bcrypt and login compares hashes. Authentication is a server-side Express session stored in the default in-memory store; the session secret is loaded from `.env`/process environment, with a development-only fallback. Cookies are httpOnly, sameSite=lax, and secure in production. The static browser app relies on same-origin session cookies. This is not yet suitable for horizontally scaled production or independent native clients.
+Signup hashes passwords with bcrypt and login compares hashes. Authentication is a server-side Express session stored in MongoDB through connect-mongo (except isolated tests); the session secret is loaded from `.env`/process environment, with a development-only fallback and a required production value. Cookies are httpOnly, sameSite=lax, and secure in production. The browser app relies on same-origin session cookies. A token flow for independent native clients has not been implemented.
 
 ## Target direction
 
@@ -24,10 +24,8 @@ Keep a Node/Express REST API as the shared boundary for React web and Expo clien
 - Monolithic `server.js` mixes routing, data access, business rules and startup.
 - Unmounted route files are stale/broken; review route uses undefined identifiers and has malformed structure.
 - Route-level async error handling and validation are inconsistent; some handlers accept invalid IDs or missing user records.
-- Saved endpoints return an empty array/object when logged out, while other endpoints return 401.
-- Default MemoryStore, CSRF protection and rate limiting need production review.
-- `express-session` does not configure a shared store; production replicas would not share sessions.
+- CSRF protection and rate limiting need production review.
+- Session records use MongoDB, but production replicas, TTL behavior and cookie settings still need deployment-level verification.
 - Static server uses a relative `public` path and fixed port; configuration is not environment-specific.
-- Unit tests cover signup validation and redirect safety. API integration tests and CI are still absent. Vite provides a production build for the React entry only.
-- React discovery is an initial migration slice; it does not yet replace legacy saved/profile/auth/map workflows. No Expo client exists.
-- Review creation and user review history are separate writes, so partial failures can leave inconsistent data.
+- API route integration tests cover authentication, saved data, reviews and activity completion, but several social and profile routes remain outside test coverage. No Expo client exists.
+- Review creation and the user history update are sequential writes without a Mongo transaction; a database error between them can leave partial history.
