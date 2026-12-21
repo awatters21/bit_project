@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { completeActivity, getActivityHistory, getRandomActivity, getSavedIds, getSavedPlaces, toggleSavedPlace } from './services/api.js';
+import { completeActivity, getActivityHistory, getRandomActivity, getRerollStatus, getSavedIds, getSavedPlaces, toggleSavedPlace } from './services/api.js';
 const MapPage = lazy(() => import('./pages/MapPage.jsx'));
 const PlacePage = lazy(() => import('./pages/PlacePage.jsx'));
 
@@ -17,6 +17,7 @@ function App() {
   const [query, setQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [savedIds, setSavedIds] = useState([]);
+  const [signedInUser, setSignedInUser] = useState(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,6 +28,12 @@ function App() {
     return () => controller.abort();
   }, []);
   useEffect(() => { getSavedIds().then(setSavedIds).catch(() => setSavedIds([])); }, []);
+  useEffect(() => {
+    fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then(setSignedInUser)
+      .catch(() => setSignedInUser(null));
+  }, []);
 
   async function toggleSaved(id) {
     const result = await toggleSavedPlace(id);
@@ -45,7 +52,7 @@ function App() {
     <header className="site-header">
       <a className="brand" href="/" aria-label="ExploreNI home"><img src="/img/ExploreNI_logo.png" alt="ExploreNI" /></a>
       <button className="menu-button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span/><span/><span/></button>
-      <nav className={menuOpen ? 'main-nav open' : 'main-nav'} aria-label="Main navigation">{nav.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}<a className="nav-account" href="/account">Sign in</a></nav>
+      <nav className={menuOpen ? 'main-nav open' : 'main-nav'} aria-label="Main navigation">{nav.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}{signedInUser === undefined ? null : signedInUser ? <a className="nav-account" href="/logout?next=/">Sign out</a> : <a className="nav-account" href="/account">Sign in</a>}</nav>
     </header>
     {route === '/discover' ? <DiscoveryPage places={places} status={status} savedIds={savedIds} onToggleSaved={toggleSaved} /> : route === '/saved' ? <SavedPage savedIds={savedIds} onToggleSaved={toggleSaved} /> : route === '/profile' ? <ProfilePage /> : route === '/account' ? <AccountPage /> : route === '/map' ? <Suspense fallback={<main className="route-page"><p className="notice">Loading the interactive map…</p></main>}><MapPage places={places} status={status} savedIds={savedIds} onToggleSaved={toggleSaved} /></Suspense> : route.startsWith('/place/') ? <Suspense fallback={<main className="route-page"><p className="notice">Loading place details…</p></main>}><PlacePage onToggleSaved={toggleSaved} /></Suspense> : <main>
       <section className="hero">
@@ -142,18 +149,44 @@ function AdventureGenerator() {
   const [status, setStatus] = useState('idle');
   const [message, setMessage] = useState('');
   const [points, setPoints] = useState(null);
-  async function surpriseMe() {
+  const [rerolls, setRerolls] = useState({ remaining: 3, resetsAt: null });
+  const [countdown, setCountdown] = useState('');
+  useEffect(() => {
+    let active = true;
+    getRerollStatus().then((status) => { if (active) setRerolls(status); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    if (!rerolls.resetsAt) return undefined;
+    const refresh = () => {
+      const seconds = Math.max(0, Math.floor((new Date(rerolls.resetsAt).getTime() - Date.now()) / 1000));
+      if (seconds === 0) {
+        setCountdown('Refreshing…');
+        getRerollStatus().then(setRerolls).catch(() => {});
+        return;
+      }
+      setCountdown(`${String(Math.floor(seconds / 3600)).padStart(2, '0')}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`);
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 1000);
+    return () => window.clearInterval(timer);
+  }, [rerolls.resetsAt]);
+  async function surpriseMe(isReroll = false) {
+    if (isReroll && rerolls.remaining <= 0) return;
     setStatus('loading'); setMessage(''); setPoints(null);
-    try { const next = await getRandomActivity(); setActivity(next); setCompletionKey(globalThis.crypto?.randomUUID?.() || `completion-${Date.now()}-${Math.random().toString(16).slice(2)}`); setStatus('ready'); }
-    catch (error) { setStatus('error'); setMessage(error.message); }
+    try { const next = await getRandomActivity(isReroll); setActivity(next); setRerolls({ remaining: next.rerollsRemaining, resetsAt: next.rerollsResetAt }); setCompletionKey(globalThis.crypto?.randomUUID?.() || `completion-${Date.now()}-${Math.random().toString(16).slice(2)}`); setStatus('ready'); }
+    catch (error) { if (Number.isInteger(error.rerollsRemaining)) setRerolls({ remaining: error.rerollsRemaining, resetsAt: error.rerollsResetAt }); setStatus(error.status === 429 ? 'ready' : 'error'); setMessage(error.message); }
   }
   async function complete() {
     setStatus('completing'); setMessage('');
     try { const result = await completeActivity(activity._id, completionKey); setPoints(result.points); setStatus('completed'); setMessage(result.duplicate ? 'This adventure was already counted.' : `Adventure complete! You earned ${result.completion.pointsAwarded} points.`); }
     catch (error) { setStatus('ready'); setMessage(error.status === 401 ? 'Please sign in to record a completed activity.' : error.message); }
   }
-  return <section className="adventure-section"><div className="adventure-copy"><span className="eyebrow">A LITTLE ADVENTURE, PICKED FOR YOU</span><h2>Discover your next adventure.</h2><p>Not sure where to go? We’ll find an activity from the ExploreNI collection.</p><button type="button" className="button button-light" onClick={surpriseMe} disabled={status === 'loading' || status === 'completing'}>{status === 'loading' ? 'Finding an adventure…' : 'Surprise me! ↗'}</button></div>
-    {activity && <article className="adventure-result"><img src={activity.image ? (activity.image.startsWith('http') ? activity.image : `/${activity.image.replace(/^\//, '')}`) : fallback[0].image} alt=""/><div className="adventure-result-copy"><span className="eyebrow dark">{activity.category || 'YOUR NEXT OUTING'}</span><h3>{activity.name}</h3><p>{activity.description || activity.ext_description || 'Discover this Northern Ireland activity.'}</p><dl><div><dt>Location</dt><dd>{activity.location}</dd></div>{activity.difficulty && <div><dt>Difficulty</dt><dd>{activity.difficulty}</dd></div>}{activity.duration && <div><dt>Duration</dt><dd>{activity.duration}</dd></div>}</dl><a href={`/place/${encodeURIComponent(activity._id)}`}>View activity details →</a><button className="button button-dark" type="button" onClick={complete} disabled={status === 'completing' || status === 'completed'}>{status === 'completing' ? 'Recording…' : status === 'completed' ? 'Completed ✓' : 'I completed this activity'}</button>{points !== null && <strong className="points-result">Your total: {points} points</strong>}{message && <p role="status" className={status === 'error' ? 'form-error' : 'adventure-message'}>{message}</p>}</div></article>}
+  async function reroll() {
+    await surpriseMe(true);
+  }
+  return <section className="adventure-section"><div className="adventure-copy"><span className="eyebrow">A LITTLE ADVENTURE, PICKED FOR YOU</span><h2>Discover your next adventure.</h2><p>Not sure where to go? We’ll find an activity from the ExploreNI collection.</p>{!activity && <button type="button" className="button button-light" onClick={() => surpriseMe(false)} disabled={status === 'loading' || status === 'completing'}>{status === 'loading' ? 'Finding an adventure…' : 'Surprise me! ↗'}</button>}<p className="reroll-status" role="status">{rerolls.remaining} of 3 rerolls remaining{countdown ? ` · refreshes in ${countdown}` : ''}</p></div>
+    {activity && <article className="adventure-result"><a className="adventure-result-image" href={`/place/${encodeURIComponent(activity._id)}`} aria-label={`View ${activity.name}`}><img src={activity.image ? (activity.image.startsWith('http') ? activity.image : `/${activity.image.replace(/^\//, '')}`) : fallback[0].image} alt=""/></a><div className="adventure-result-copy"><span className="eyebrow dark">{activity.category || 'YOUR NEXT OUTING'}</span><h3><a href={`/place/${encodeURIComponent(activity._id)}`}>{activity.name}</a></h3><p>{activity.description || activity.ext_description || 'Discover this Northern Ireland activity.'}</p><dl><div><dt>Location</dt><dd>{activity.location}</dd></div>{activity.difficulty && <div><dt>Difficulty</dt><dd>{activity.difficulty}</dd></div>}{activity.duration && <div><dt>Duration</dt><dd>{activity.duration}</dd></div>}</dl><a className="adventure-detail-link" href={`/place/${encodeURIComponent(activity._id)}`}>View activity details →</a><div className="adventure-action-row"><button className="button button-dark" type="button" onClick={complete} disabled={status === 'completing' || status === 'completed'}>{status === 'completing' ? 'Recording…' : status === 'completed' ? 'Completed ✓' : 'I completed this activity'}</button><button className="adventure-reroll" type="button" onClick={reroll} disabled={status === 'loading' || status === 'completing' || rerolls.remaining <= 0}>{rerolls.remaining > 0 ? `Pick another · ${rerolls.remaining} left` : 'No rerolls left today'}</button></div>{points !== null && <strong className="points-result">Your total: {points} points</strong>}{message && <p role="status" className={status === 'error' ? 'form-error' : 'adventure-message'}>{message}</p>}</div></article>}
     {!activity && message && <p role="alert" className="adventure-error">{message}</p>}
   </section>;
 }

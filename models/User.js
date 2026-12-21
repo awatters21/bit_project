@@ -71,6 +71,10 @@ const UserSchema = new mongoose.Schema(
       }
     ],
     activityPoints: { type: Number, default: 0, min: 0 },
+    activityRerolls: {
+      date: { type: String, default: '' },
+      count: { type: Number, default: 0, min: 0, max: 3 }
+    },
     activityCompletions: [
       {
         completionKey: { type: String, required: true },

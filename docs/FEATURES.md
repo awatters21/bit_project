@@ -15,7 +15,7 @@ The older `/homepage.html`, `/results.html`, `/savedpage.html`, `/landingpage.ht
 
 ## Discover Your Next Adventure
 
-The home page calls `GET /api/activities/random` when someone chooses **Surprise me!**. The response is a real `Place` selected from valid database records. Suggested activities do not award points. The user must select **I completed this activity** to post a completion.
+The home page calls `GET /api/activities/random` when someone chooses **Surprise me!**. The initial suggestion is free; users can request up to three additional rerolls per UTC day. A result image/title opens its place details. Signed-in reroll usage is stored with the user, and anonymous usage is stored in the Express session. `GET /api/activities/rerolls` returns remaining rerolls and next UTC midnight. Suggested activities do not award points. The user must select **I completed this activity** to post a completion.
 
 ## Activity completion and points
 
@@ -23,7 +23,7 @@ Completions are embedded in the existing `User` document with the place referenc
 
 ## Existing retained functionality
 
-Existing registration/login, MapLibre markers/search, place reviews, saved lists, profile editing, recently viewed places, achievements, friends and friend chat remain in the repository and retain their API/model support. Calorie, workout and meal tracking are not present in the reviewed repository and have not been invented here. Friend chat is database-backed user-to-user messaging; there is no AI chat integration in the current application.
+Existing registration/login, MapLibre markers/search, place reviews, saved lists, profile editing, recently viewed places, achievements, friends and friend chat remain in the repository and retain their API/model support. The main React navigation reflects the current session and offers sign out while authenticated. The map defaults to OpenFreeMap Positron, a subdued vector style with roads, place names and boundaries; `MAP_STYLE_URL` can override it. Calorie, workout and meal tracking are not present in the reviewed repository and have not been invented here. Friend chat is database-backed user-to-user messaging; there is no AI chat integration in the current application.
 
 ## Known incomplete migration
 

@@ -276,7 +276,7 @@ app.get('/place.html', (req, res) => {
 app.use(express.static('public'));
 app.use(express.static(path.join(__dirname, 'dist')));
 app.get('/api/map-config', (_req, res) => {
-  const styleUrl = process.env.MAP_STYLE_URL || 'https://demotiles.maplibre.org/style.json';
+  const styleUrl = process.env.MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/positron';
   res.json({ styleUrl });
 });
 
@@ -455,14 +455,78 @@ app.get('/api/places/:id', async (req, res) => {
   }
 });
 
-app.get('/api/activities/random', async (_req, res) => {
+function currentRerollWindow() {
+  const now = new Date();
+  const date = now.toISOString().slice(0, 10);
+  const resetsAt = new Date(`${date}T00:00:00.000Z`);
+  resetsAt.setUTCDate(resetsAt.getUTCDate() + 1);
+  return { date, resetsAt: resetsAt.toISOString() };
+}
+
+function getRerollStatus(counter, date, resetsAt) {
+  const used = counter?.date === date ? Math.max(0, Number(counter.count) || 0) : 0;
+  return { rerollsRemaining: Math.max(0, 3 - used), rerollsResetAt: resetsAt };
+}
+
+app.get('/api/activities/rerolls', async (req, res) => {
+  const { date, resetsAt } = currentRerollWindow();
+  try {
+    if (req.session.userId) {
+      const user = await User.findById(req.session.userId).select('activityRerolls');
+      if (!user) return res.status(404).json({ error: 'User not found' });
+      return res.json(getRerollStatus(user.activityRerolls, date, resetsAt));
+    }
+    return res.json(getRerollStatus(req.session.activityRerolls, date, resetsAt));
+  } catch (err) {
+    console.error('Activity reroll status error:', err);
+    return res.status(500).json({ error: 'Could not load reroll status' });
+  }
+});
+
+app.get('/api/activities/random', async (req, res) => {
   try {
     const [activity] = await Place.aggregate([
       { $match: { name: { $type: 'string', $ne: '' }, location: { $type: 'string', $ne: '' } } },
       { $sample: { size: 1 } }
     ]);
     if (!activity) return res.status(404).json({ error: 'No activities are available yet' });
-    res.json(activity);
+
+    const { date, resetsAt } = currentRerollWindow();
+    let counter = req.session.activityRerolls;
+    if (req.session.userId) {
+      if (req.query.reroll === '1') {
+        const user = await User.findOneAndUpdate(
+          {
+            _id: req.session.userId,
+            $or: [
+              { 'activityRerolls.date': { $ne: date } },
+              { 'activityRerolls.count': { $lt: 3 } }
+            ]
+          },
+          [{ $set: { activityRerolls: { date, count: { $cond: [{ $eq: ['$activityRerolls.date', date] }, { $add: [{ $ifNull: ['$activityRerolls.count', 0] }, 1] }, 1] } } } }],
+          { new: true }
+        );
+        if (!user) {
+          const exists = await User.findById(req.session.userId).select('_id');
+          if (!exists) return res.status(404).json({ error: 'User not found' });
+          return res.status(429).json({ error: 'You have used today’s three adventure rerolls.', ...getRerollStatus({ date, count: 3 }, date, resetsAt) });
+        }
+        counter = user.activityRerolls;
+      } else {
+        const user = await User.findById(req.session.userId).select('activityRerolls');
+        if (!user) return res.status(404).json({ error: 'User not found' });
+        counter = user.activityRerolls;
+      }
+    } else {
+      const current = getRerollStatus(req.session.activityRerolls, date, resetsAt);
+      if (req.query.reroll === '1') {
+        if (current.rerollsRemaining <= 0) return res.status(429).json({ error: 'You have used today’s three adventure rerolls.', ...current });
+        const used = 3 - current.rerollsRemaining + 1;
+        req.session.activityRerolls = { date, count: used };
+        counter = req.session.activityRerolls;
+      }
+    }
+    res.json({ ...activity, ...getRerollStatus(counter, date, resetsAt) });
   } catch (err) {
     console.error('Random activity error:', err);
     res.status(500).json({ error: 'Could not find an activity right now' });

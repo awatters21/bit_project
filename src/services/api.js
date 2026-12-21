@@ -4,12 +4,18 @@ async function request(url, options = {}) {
   if (!response.ok) {
     const error = new Error(payload.error || `Request failed (${response.status})`);
     error.status = response.status;
+    error.rerollsRemaining = payload.rerollsRemaining;
+    error.rerollsResetAt = payload.rerollsResetAt;
     throw error;
   }
   return payload;
 }
 
-export const getRandomActivity = () => request('/api/activities/random');
+export const getRandomActivity = (reroll = false) => request(`/api/activities/random${reroll ? '?reroll=1' : ''}`);
+export const getRerollStatus = async () => {
+  const status = await request('/api/activities/rerolls');
+  return { remaining: status.rerollsRemaining, resetsAt: status.rerollsResetAt };
+};
 export const completeActivity = (activityId, completionKey) => request('/api/activity-completions', {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activityId, completionKey })
 });

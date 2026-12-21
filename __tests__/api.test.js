@@ -48,7 +48,7 @@ describe('places and adventure API', () => {
   test('map configuration is public and has a working default style URL', async () => {
     const response = await request(app).get('/api/map-config');
     expect(response.status).toBe(200);
-    expect(response.body.styleUrl).toBe('https://demotiles.maplibre.org/style.json');
+    expect(response.body.styleUrl).toBe('https://tiles.openfreemap.org/styles/positron');
   });
 
   test('GET /api/activities/random returns an activity or an empty-state 404', async () => {
@@ -58,6 +58,37 @@ describe('places and adventure API', () => {
     expect(found.status).toBe(200);
     expect(found.body.name).toBe('Forest trail');
     expect(empty.status).toBe(404);
+  });
+
+  test('anonymous activity rerolls are limited to three per UTC day and report reset time', async () => {
+    Place.aggregate.mockResolvedValue([{ _id: 'activity', name: 'Forest trail', location: 'Antrim' }]);
+    const agent = request.agent(app);
+    const initial = await agent.get('/api/activities/random');
+    const first = await agent.get('/api/activities/random?reroll=1');
+    const second = await agent.get('/api/activities/random?reroll=1');
+    const third = await agent.get('/api/activities/random?reroll=1');
+    const exhausted = await agent.get('/api/activities/random?reroll=1');
+    const status = await agent.get('/api/activities/rerolls');
+    expect(initial.body.rerollsRemaining).toBe(3);
+    expect([first.body.rerollsRemaining, second.body.rerollsRemaining, third.body.rerollsRemaining]).toEqual([2, 1, 0]);
+    expect(new Date(third.body.rerollsResetAt).getTime()).toBeGreaterThan(Date.now());
+    expect(exhausted.status).toBe(429);
+    expect(exhausted.body.rerollsRemaining).toBe(0);
+    expect(status.body.rerollsRemaining).toBe(0);
+  });
+
+  test('signed-in activity rerolls are persisted against the user account', async () => {
+    const password = await bcrypt.hash('Strongpass1!', 4);
+    User.findOne.mockResolvedValue({ _id: 'reroll-user', username: 'walker', password });
+    const agent = request.agent(app);
+    await agent.post('/login').type('form').send({ username: 'walker', password: 'Strongpass1!' }).expect(302);
+    const date = new Date().toISOString().slice(0, 10);
+    User.findOneAndUpdate.mockResolvedValueOnce({ activityRerolls: { date, count: 1 } });
+    Place.aggregate.mockResolvedValueOnce([{ _id: 'activity', name: 'Forest trail', location: 'Antrim' }]);
+    const result = await agent.get('/api/activities/random?reroll=1');
+    expect(result.status).toBe(200);
+    expect(result.body.rerollsRemaining).toBe(2);
+    expect(User.findOneAndUpdate.mock.calls[0][0]._id).toBe('reroll-user');
   });
 
   test('registration rejects bad input, duplicate accounts, and creates a bcrypt-backed session', async () => {

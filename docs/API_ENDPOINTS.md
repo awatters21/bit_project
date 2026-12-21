@@ -7,6 +7,7 @@ The Express handlers remain in `server.js`; route/controller/service modules hav
 | React Account | `POST /signup`, `POST /login`, `GET /logout` | Validate input, bcrypt hash/compare, `User.create`/lookup, rotate/destroy session |
 | React Home and Explore | `GET /api/places`, `GET /api/saved/ids` | `Place.find`, user saved-place IDs |
 | React Home adventure prompt | `GET /api/activities/random` | `Place.aggregate` with valid-record match and `$sample` |
+| Adventure reroll status | `GET /api/activities/rerolls` | Read per-user daily count or anonymous session count; return count and reset timestamp |
 | React activity completion | `POST /api/activity-completions` | Validate session/place/key; atomic update to `User.activityCompletions` and `activityPoints`; sync achievement awards |
 | React Profile | `GET /api/me`, `GET /api/activity-completions` | User profile/stats/achievements and embedded completion history |
 | React Saved | `GET /api/me`, `GET /api/saved`, `POST /api/saved/toggle` | Session check, populate saved Place references, add/remove or move saved assignment |

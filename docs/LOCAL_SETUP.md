@@ -31,13 +31,19 @@ The server listens on `PORT` (default 3000) and serves files in `public/`. It lo
 
 ## Connections and using ExploreNI
 
-The application has two runtime connections: MongoDB (place, user, review and social data) and the MapLibre web map (map tiles/style are fetched by the browser). There is no OAuth/social login, external API integration, or separately configured frontend/backend connection today. The web client and API share the same origin, so browser requests use relative `/api/...` paths and the session cookie created by signup/login.
+The application has two runtime connections: MongoDB (place, user, review and social data) and the MapLibre web map (vector tiles/style are fetched by the browser from OpenFreeMap by default). There is no OAuth/social login or separately configured frontend/backend connection today. The web client and API share the same origin, so browser requests use relative `/api/...` paths and the session cookie created by signup/login.
 
-To connect locally, start MongoDB and set `MONGO_URI` to its connection string in `.env`. For Atlas, create a database user, allow the development machine's IP in Network Access, and use the Atlas-provided URI with the database name included. Keep that URI private. MapLibre GL JS is already listed as a project dependency; the existing map page loads the matching version from a CDN, so it also needs internet access. The default style is the public MapLibre demo style; you can set `MAP_STYLE_URL` in `.env` to a provider style URL. Provider styles may require their own public browser key and usage plan.
+To connect locally, start MongoDB and set `MONGO_URI` to its connection string in `.env`. For Atlas, create a database user, allow the development machine's IP in Network Access, and use the Atlas-provided URI with the database name included. Keep that URI private. MapLibre GL JS is bundled as a project dependency. The default style URL is `https://tiles.openfreemap.org/styles/positron`; you can set `MAP_STYLE_URL` in `.env` to a compatible provider style URL. Review the selected provider's terms and usage guidance before public production use.
 
 Open `http://localhost:5173` for the React application. Use Explore, Map, Saved, Profile and Sign in; some profile, review, completion and save actions require login. `/landingpage.html`, `/map.html` and `/place.html?id=...` redirect to their modern routes. Use Sign out to end the session. If the app cannot connect, check that MongoDB is reachable and inspect the terminal; the server begins listening only after its database connection succeeds.
 
 Run unit tests with `npm test` and create the React production build with `npm run build`.
+
+## Open the local app in iPhone Safari
+
+Connect the Mac and iPhone to the same Wi-Fi. Start `npm start` in Terminal 1 and `npm run dev` in Terminal 2. On the Mac, get its Wi-Fi IPv4 address with `ipconfig getifaddr en0` (if that prints nothing, check the active interface in System Settings → Network). On the iPhone, open `http://MAC-IP:5173`, replacing `MAC-IP` with that address. Keep both Mac terminal processes running. Vite is configured to accept LAN connections and proxies `/api` calls to the backend on the Mac. If Safari cannot connect, allow incoming connections for Node in the macOS firewall and confirm both devices are on the same network. In Safari, use Share → Add to Home Screen for an app-like shortcut.
+
+This local method is available only while the Mac is running on that network. A public URL requires deploying the web client and API, configuring Vercel-to-Render API routing and cross-origin session cookies, and using production MongoDB Atlas. Those deployment settings are not enabled by these local instructions.
 
 ## Target development setup
 

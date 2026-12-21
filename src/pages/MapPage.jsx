@@ -7,13 +7,13 @@ export default function MapPage({ places = [], status = 'loading', savedIds = []
   const markerRefs = useRef([]);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
-  const [styleUrl, setStyleUrl] = useState('https://demotiles.maplibre.org/style.json');
+  const [styleUrl, setStyleUrl] = useState('https://tiles.openfreemap.org/styles/positron');
   const [mapError, setMapError] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
 
   useEffect(() => {
     fetch('/api/map-config').then((response) => response.ok ? response.json() : Promise.reject(new Error('Map settings unavailable')))
-      .then((config) => setStyleUrl(config.styleUrl || 'https://demotiles.maplibre.org/style.json'))
+      .then((config) => setStyleUrl(config.styleUrl || 'https://tiles.openfreemap.org/styles/positron'))
       .catch(() => setMapError('Using the public MapLibre demo style.'));
   }, []);
 
