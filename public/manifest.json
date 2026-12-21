@@ -2,7 +2,7 @@
   "name": "ExploreNI",
   "short_name": "ExploreNI",
   "description": "Explore activities across Northern Ireland.",
-  "start_url": "/homepage.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f6faf8",

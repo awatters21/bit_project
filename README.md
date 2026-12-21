@@ -1,6 +1,6 @@
 # ExploreNI
 
-ExploreNI helps people discover activities and places across Northern Ireland. The repository currently contains the original Express-served HTML/JavaScript app and a React discovery frontend introduced incrementally.
+ExploreNI helps people discover activities and places across Northern Ireland. The active web application uses React and Vite, with Express serving its API and redirecting older page URLs.
 
 ## Features
 - User Authentication
@@ -15,11 +15,10 @@ ExploreNI helps people discover activities and places across Northern Ireland. T
 
 ## Current stack
 
-- Legacy web: HTML, CSS and browser JavaScript in `public/`.
-- New web: React 19 and Vite in `src/`, consuming existing Express endpoints. Home, Explore, Saved, Profile and Account use modern React routes; the interactive map and full place details remain on maintained legacy pages.
+- Web: React 19 and Vite in `src/`, consuming Express endpoints. Home, Explore, Saved, Profile, Account, MapLibre map and place details use modern React routes. The expanded community profile remains in `public/profilepage.html`.
 - Backend: Node.js, Express and Mongoose.
 - Database: MongoDB, local or MongoDB Atlas.
-- Map: MapLibre GL JS on the existing map page.
+- Map: MapLibre GL JS bundled with the React app.
 
 The React interface is responsive mobile web. A native iOS/Android app has not yet been created.
 
@@ -43,7 +42,7 @@ npm run dev
 
 Open <http://localhost:5173> for the modern React routes. The same React build is served by Express at <http://localhost:3000> after `npm run build`. See [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) for Atlas and phone preview instructions.
 
-Build the React client with `npm run build`. Jest/Supertest automation and a native Expo client are still outstanding.
+Build the React client with `npm run build`. Run API/unit tests with `npm test` or `npm run test:coverage`. A native Expo client has not yet been created.
 
 
 ## API Endpoints
@@ -60,7 +59,7 @@ Build the React client with `npm run build`. Jest/Supertest automation and a nat
 
 ### Places 
 - `GET /api/places` – Retrieves array regarding all places in the database
-- `GET /map` – Serves map.html
+- `GET /map` – React MapLibre exploration page
 - `POST /api/saved/toggle ` – Save or unsave as a user
 - `GET /api/saved/` – Retrieves saved places
 - `GET /api/saved/ids` – Retrieves place IDs

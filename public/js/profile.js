@@ -41,7 +41,7 @@ async function loadProfile() {
     });
 
     if (!res.ok) {
-      window.location.href = "/landingpage.html";
+      window.location.href = "/account";
       return;
     }
 

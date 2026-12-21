@@ -1,23 +1,15 @@
-const CACHE_NAME = "exploreni-mobile-v2";
+const CACHE_NAME = "exploreni-mobile-v3";
 const STATIC_ASSETS = [
   "/",
-  "/homepage.html",
-  "/results.html",
-  "/map.html",
-  "/savedpage.html",
+  "/modern.css",
   "/profilepage.html",
-  "/landingpage.html",
   "/style.css",
   "/js/theme.js",
-  "/js/search.js",
-  "/js/results.js",
-  "/js/map.js",
-  "/js/place.js",
   "/js/profile.js",
-  "/js/savedpage.js",
-  "/js/saveListModal.js",
   "/manifest.json",
-  "/img/ExploreNI_logo.png"
+  "/img/ExploreNI_logo.png",
+  "/img/app-icon-192.png",
+  "/img/app-icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

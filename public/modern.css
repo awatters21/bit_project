@@ -28,3 +28,36 @@ body.dark-mode:not(.auth-page) .results-top-section h1,body.dark-mode.auth-page 
 body.dark-mode:not(.auth-page) .search-container,body.dark-mode:not(.auth-page) #search-container{background:#20342a}
 body.dark-mode.auth-page{background:linear-gradient(145deg,#14221b,#20342a)}
 @media(max-width:700px){body:not(.auth-page) .results-grid{padding:0 16px}#map-wrapper{width:calc(100% - 20px);margin:12px auto 44px}#map{height:calc(100svh - 210px);min-height:380px}#sidebar{width:min(100%,380px)}#search-container{display:flex;flex-wrap:wrap;gap:8px}#search-container input{width:auto;flex:1;min-width:180px}}
+
+/* Shared masthead for the remaining map and place detail views. */
+body:not(.auth-page) .navbar.tm-top-bar{height:78px;min-height:78px;padding:0 clamp(20px,6vw,96px);gap:26px;justify-content:space-between;background:#f6f8f5!important;box-shadow:0 1px 0 #dfe7e0}
+body:not(.auth-page) .navbar.tm-top-bar .navbar-brand img{width:142px}
+body:not(.auth-page) .navbar.tm-top-bar .navbar-nav{flex:0 1 auto;margin:0;padding:0;gap:28px;border:0;border-radius:0;background:transparent;box-shadow:none}
+body:not(.auth-page) .navbar.tm-top-bar .nav-link{min-height:42px;padding:10px 12px;border-radius:4px;background:transparent;color:#34483b;font-size:12px}
+body:not(.auth-page) .navbar.tm-top-bar .nav-link:hover{background:#e7eee8;color:#174d3a}
+body:not(.auth-page) .navbar.tm-top-bar .nav-link.active{background:#174d3a;color:#fff;box-shadow:none}
+.modern-profile-header{padding:54px clamp(22px,8vw,120px);background:linear-gradient(120deg,#173c2b,#31563c 60%,#64775a);color:#fff}
+.modern-profile-header .back-link{color:#dbe9dc}
+.modern-profile-header .profile-info{max-width:1120px;margin:35px auto 0;display:flex;align-items:end;justify-content:space-between;gap:24px}
+.modern-profile-header .details h1{font:500 clamp(38px,6vw,60px)/1.1 'Playfair Display',Georgia,serif;color:#fff;margin:8px 0 16px}
+.modern-profile-header .profile-line,.modern-profile-header .profile-bio,.modern-profile-header .profile-member{color:#e3ece3;text-align:left}
+.modern-profile-header .profile-actions{display:flex;gap:10px;align-items:center}
+.modern-profile-header .profile-actions .btn{min-height:42px;padding:11px 16px;border-radius:4px}
+.modern-profile-header .profile-actions .edit{background:#f4f5ef;color:#173c2b}
+.modern-profile-header .profile-actions .logout{background:transparent;border:1px solid #c8d8ca;color:#fff}
+.modern-stats{max-width:1120px;margin:24px auto;padding:0 clamp(16px,5vw,30px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.modern-stats .stat-card{min-height:126px;padding:21px;border:1px solid #e0e7e1;border-radius:6px;background:#fff;box-shadow:none}
+.modern-stats .stat-card h2{font:500 34px 'Playfair Display',Georgia,serif;color:#174d3a}
+.modern-stats .stat-card p{color:#68776d}
+.modern-tabs{max-width:1120px;margin:30px auto 0;padding:0 16px;display:flex;gap:8px;overflow-x:auto;justify-content:flex-start;border-bottom:1px solid #dce4dd}
+.modern-tabs button{flex:0 0 auto;min-height:44px;padding:10px 16px;margin:0;border:0;border-radius:4px 4px 0 0;background:transparent;color:#506257}
+.modern-tabs button.active{background:#174d3a;color:#fff}
+body:not(.auth-page) .visited{max-width:1120px;margin:22px auto 70px;padding:20px clamp(16px,5vw,30px);background:#fff;border:1px solid #e1e7e2;border-radius:6px}
+.profile-form label{color:#53665a;font-size:12px;margin:0;display:grid;gap:6px}
+.profile-form input,.profile-form textarea{width:100%;margin:0;padding:12px;height:auto;border:1px solid #d8e0da;border-radius:4px}
+.profile-form button{width:100%;min-height:44px;margin:12px 0 0;background:#174d3a;color:#fff}
+body:not(.auth-page) .place-reviews,body:not(.auth-page) .place-overview,body:not(.auth-page) .place-info-card{max-width:1120px;margin:24px auto;padding:clamp(20px,4vw,38px);background:#fff;border:1px solid #e1e7e2}
+body:not(.auth-page) .place-tabs{max-width:1120px;margin:20px auto;display:flex;gap:8px}
+body:not(.auth-page) .place-tabs button{width:auto;min-width:110px;min-height:42px;margin:0;padding:10px 16px;background:#e7eee8;color:#174d3a}
+body:not(.auth-page) .place-tabs button.active{background:#174d3a;color:white}
+@media(max-width:700px){body:not(.auth-page) .navbar.tm-top-bar{height:66px;min-height:66px;padding:0 16px;justify-content:space-between}body:not(.auth-page) .navbar.tm-top-bar .navbar-brand img{width:126px}body:not(.auth-page) .navbar.tm-top-bar .navbar-nav{margin:0;padding:84px 16px 22px;gap:10px;background:#f6f8f5;border-radius:0 16px 16px 0;box-shadow:18px 0 40px #0d1a2638}.modern-profile-header{padding:36px 22px}.modern-profile-header .profile-info{align-items:start;flex-direction:column;margin-top:24px}.modern-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px}.modern-stats .stat-card{min-height:102px}.modern-tabs{margin-top:20px}.modern-tabs button{width:auto}body:not(.auth-page) .place-reviews{margin:16px}body:not(.auth-page) .place-overview,body:not(.auth-page) .place-info-card{margin:16px}}

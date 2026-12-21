@@ -8,7 +8,7 @@ Requirements: Node.js 20.19+ (or 22.12+) and npm, plus a reachable MongoDB insta
 2. Copy `.env.example` to `.env`, set your MongoDB URI, then replace `SESSION_SECRET` with a random value. The server loads `.env` automatically on startup. Keep the file private and untracked.
 3. Start the backend with `npm start`.
 4. In a second terminal, start the React development server with `npm run dev`.
-5. Open `http://localhost:5173`. Home, Explore, Saved, Profile and Sign in now use the new React interface. Map and individual place details retain their existing pages with the updated styling.
+5. Open `http://localhost:5173`. Home, Explore, Saved, Profile, Sign in, Map and individual place details use the React interface. `/profilepage.html` remains available for expanded community features.
 
 Example macOS terminal setup:
 
@@ -35,7 +35,7 @@ The application has two runtime connections: MongoDB (place, user, review and so
 
 To connect locally, start MongoDB and set `MONGO_URI` to its connection string in `.env`. For Atlas, create a database user, allow the development machine's IP in Network Access, and use the Atlas-provided URI with the database name included. Keep that URI private. MapLibre GL JS is already listed as a project dependency; the existing map page loads the matching version from a CDN, so it also needs internet access. The default style is the public MapLibre demo style; you can set `MAP_STYLE_URL` in `.env` to a provider style URL. Provider styles may require their own public browser key and usage plan.
 
-Open `http://localhost:5173` for the React discovery homepage or `http://localhost:3000/landingpage.html` for legacy sign-up/sign-in. Browse via Explore, Map, Saved and Profile; some profile and save actions require login. Use Sign out to end the session. If the app cannot connect, check that MongoDB is reachable and inspect the terminal; the server begins listening only after its database connection succeeds.
+Open `http://localhost:5173` for the React application. Use Explore, Map, Saved, Profile and Sign in; some profile, review, completion and save actions require login. `/landingpage.html`, `/map.html` and `/place.html?id=...` redirect to their modern routes. Use Sign out to end the session. If the app cannot connect, check that MongoDB is reachable and inspect the terminal; the server begins listening only after its database connection succeeds.
 
 Run unit tests with `npm test` and create the React production build with `npm run build`.
 
