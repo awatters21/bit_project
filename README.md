@@ -1,5 +1,6 @@
-# bit_project
-A full-stack explorer app that allows users to explore activities throughout Northern Ireland in order to encourage an active society and to increase social sustainability. Uses HTML, CSS, API's, MongoDB and JavaScript
+# ExploreNI
+
+ExploreNI helps people discover activities and places across Northern Ireland. The active web application uses React and Vite, with Express serving its API and redirecting older page URLs.
 
 ## Features
 - User Authentication
@@ -12,21 +13,36 @@ A full-stack explorer app that allows users to explore activities throughout Nor
 - Full stack review feature
 
 
-## Tech Stack
-- Frontend: HTML, CSS, JavaScript
--  Backend: Node.js, Express
--  Database: MongoDB
+## Current stack
+
+- Web: React 19 and Vite in `src/`, consuming Express endpoints. Home, Explore, Saved, Profile, Account, MapLibre map and place details use modern React routes. The expanded community profile remains in `public/profilepage.html`.
+- Backend: Node.js, Express and Mongoose.
+- Database: MongoDB, local or MongoDB Atlas.
+- Map: MapLibre GL JS bundled with the React app.
+
+The React interface is responsive mobile web. A native iOS/Android app has not yet been created.
 
 
-## Installation 
-1. Clone the repository
-   git clone hhtps://github.com/awatters21/bit_project.git
-2. Install Dependencies
-   npm install
-3. Start the server
-   node server.js
-4. Open browser at:
-   http://localhost:3000
+## Quick start on macOS
+
+Requirements: Node.js 20.19+ (or 22.12+) and npm, plus a reachable MongoDB instance.
+
+```sh
+npm install
+cp .env.example .env
+# Edit .env and set your MongoDB URI and a private random session secret.
+npm start
+```
+
+In a second Terminal window, from the repository directory:
+
+```sh
+npm run dev
+```
+
+Open <http://localhost:5173> for the modern React routes. The same React build is served by Express at <http://localhost:3000> after `npm run build`. See [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) for Atlas and phone preview instructions.
+
+Build the React client with `npm run build`. Run API/unit tests with `npm test` or `npm run test:coverage`. A native Expo client has not yet been created.
 
 
 ## API Endpoints
@@ -43,7 +59,7 @@ A full-stack explorer app that allows users to explore activities throughout Nor
 
 ### Places 
 - `GET /api/places` – Retrieves array regarding all places in the database
-- `GET /map` – Serves map.html
+- `GET /map` – React MapLibre exploration page
 - `POST /api/saved/toggle ` – Save or unsave as a user
 - `GET /api/saved/` – Retrieves saved places
 - `GET /api/saved/ids` – Retrieves place IDs
@@ -53,18 +69,13 @@ A full-stack explorer app that allows users to explore activities throughout Nor
 - `POST /api/places/:id/reviews` – Creates new review for place
 
 
-## Folder Structure
-- models
--  public
-    - img
-    - js
-    - style.css
-    - html
-- routes
-- package.json
-- seedPlaces.js
-- server.js
-- README.md
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Local setup](docs/LOCAL_SETUP.md)
+- [Testing](docs/TESTING.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 
 
 

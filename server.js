@@ -1,5 +1,7 @@
+require('dotenv').config({ quiet: true });
 const express = require('express');
 const session = require('express-session');
+const { MongoStore } = require('connect-mongo');
 const mongoose = require('mongoose');
 const path = require('path');
 const bcrypt = require('bcryptjs');
@@ -7,6 +9,11 @@ const bcrypt = require('bcryptjs');
 const User = require('./models/User');
 const Place = require('./models/Place');
 const Conversation = require('./models/Conversation');
+const { validateSignup, safeReturnPath } = require('./lib/authValidation');
+
+if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+  throw new Error('SESSION_SECRET must be configured in production');
+}
 
 const app = express();
 
@@ -67,6 +74,22 @@ const ACHIEVEMENT_DEFINITIONS = [
     points: 120,
     progress: (user) => user.recentlyViewed.length,
     target: 10
+  },
+  {
+    key: "first_adventure",
+    title: "First Adventure",
+    description: "Complete your first activity.",
+    points: 40,
+    progress: (user) => user.activityCompletions.length,
+    target: 1
+  },
+  {
+    key: "adventure_regular",
+    title: "Adventure Regular",
+    description: "Complete 5 activities.",
+    points: 100,
+    progress: (user) => user.activityCompletions.length,
+    target: 5
   }
 ];
 
@@ -78,6 +101,8 @@ function normalizeUserData(user) {
   if (!Array.isArray(user.lists)) user.lists = [];
   if (!Array.isArray(user.reviews)) user.reviews = [];
   if (!Array.isArray(user.recentlyViewed)) user.recentlyViewed = [];
+  if (!Array.isArray(user.activityCompletions)) user.activityCompletions = [];
+  if (!Number.isFinite(user.activityPoints)) user.activityPoints = 0;
   if (!Array.isArray(user.achievements)) user.achievements = [];
   if (!Array.isArray(user.friends)) user.friends = [];
   if (!Array.isArray(user.friendRequestsReceived)) user.friendRequestsReceived = [];
@@ -146,11 +171,13 @@ async function syncUserAchievements(user) {
 }
 
 // Sum points from unlocked achievements only.
-function calculatePoints(achievements) {
+function calculatePoints(achievements, activityPoints = 0) {
   return achievements
     .filter((a) => a.unlocked)
-    .reduce((total, achievement) => total + (achievement.points || 0), 0);
+    .reduce((total, achievement) => total + (achievement.points || 0), Number(activityPoints) || 0);
 }
+
+const ACTIVITY_COMPLETION_POINTS = 20;
 
 // Resolve a saved-item list title, including safe fallback names.
 function resolveListName(user, listId) {
@@ -218,65 +245,94 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || 'secret',
+    secret: process.env.SESSION_SECRET || 'local-development-only-change-me',
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    store: process.env.NODE_ENV === 'test' ? undefined : MongoStore.create({
+      mongoUrl: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/bit_project',
+      collectionName: 'sessions',
+      ttl: 60 * 60 * 24 * 7,
+      autoRemove: 'native'
+    }),
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 1000 * 60 * 60 * 24 * 7
+    }
   })
 );
 
+app.get('/homepage.html', (_req, res) => res.redirect('/'));
+app.get('/results.html', (req, res) => res.redirect(`/discover${req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''}`));
+app.get('/savedpage.html', (_req, res) => res.redirect('/saved'));
+app.get('/landingpage.html', (_req, res) => res.redirect('/account'));
+app.get('/device-preview.html', (_req, res) => res.redirect('/'));
+app.get('/map.html', (_req, res) => res.redirect('/map'));
+app.get('/place.html', (req, res) => {
+  const placeId = typeof req.query.id === 'string' ? req.query.id : '';
+  res.redirect(placeId ? `/place/${encodeURIComponent(placeId)}` : '/discover');
+});
 app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'dist')));
+app.get('/api/map-config', (_req, res) => {
+  const styleUrl = process.env.MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/positron';
+  res.json({ styleUrl });
+});
 
 // Database Connection
-mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/bit_project', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
-.then(() => {
-  console.log('Connected to MongoDB');
-  // Start the server only after MongoDB is connected.
-  app.listen(3000, () => console.log(`Server running at http://localhost:3000`));
-})
-.catch(err => console.error('MongoDB connection error:', err));
+if (require.main === module) {
+  mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/bit_project')
+    .then(() => {
+      console.log('Connected to MongoDB');
+      app.listen(Number(process.env.PORT) || 3000, () => console.log(`Server running at http://localhost:${Number(process.env.PORT) || 3000}`));
+    })
+    .catch(err => { console.error('MongoDB connection error:', err); process.exitCode = 1; });
+}
 
 // Auth Guard
 function ensureAuthenticated(req, res, next) {
-  if (!req.session.userId) return res.redirect('/landingpage.html');
+  if (!req.session.userId) return res.redirect('/account');
   next();
 }
 
 // Core Routes
-app.get('/', (req, res) => res.redirect('/landingpage.html'));
+app.get(['/', '/discover', '/saved', '/profile', '/account', '/map', '/place/:id'], (_req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'), (err) => {
+    if (err) res.redirect('/account');
+  });
+});
 
 //Authentication
 app.post('/signup', async (req, res) => {
   const { username, password, email, age, location } = req.body;
-  const next = typeof req.query.next === 'string' && req.query.next.startsWith('/')
-    ? req.query.next
-    : '/homepage.html';
-
-  if (!username || username.trim().length < 3)
-    return res.status(400).send('Username must be at least 3 characters');
-
-  if (age < 16) return res.status(400).send('You must be older than 16');
-
-  const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-  if (!passwordPattern.test(password)) return res.status(400).send('Password must be strong');
+  const next = safeReturnPath(req.query.next);
+  const validationError = validateSignup({ username, password, age, email });
+  if (validationError) return res.status(400).send(validationError);
 
   try {
-    const existing = await User.findOne({ username: username.trim() });
-    if (existing) return res.status(400).send('Username already taken');
+    const normalizedUsername = username.trim();
+    const normalizedEmail = email.trim();
+    const existing = await User.findOne({ $or: [
+      { username: new RegExp(`^${escapeRegex(normalizedUsername)}$`, 'i') },
+      { email: new RegExp(`^${escapeRegex(normalizedEmail)}$`, 'i') }
+    ] });
+    if (existing) return res.status(409).send('Username or email already registered');
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({
-      username: username.trim(),
+      username: normalizedUsername,
       password: hashedPassword,
-      email,
+      email: normalizedEmail,
       age,
       location
     });
 
-    req.session.userId = user._id;
-    res.redirect(next);
+    req.session.regenerate((sessionError) => {
+      if (sessionError) return res.status(500).send('Signup failed');
+      req.session.userId = user._id;
+      req.session.save(() => res.redirect(next));
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send('Signup failed');
@@ -285,18 +341,22 @@ app.post('/signup', async (req, res) => {
 
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
-  const next = typeof req.query.next === 'string' && req.query.next.startsWith('/')
-    ? req.query.next
-    : '/homepage.html';
+  const next = safeReturnPath(req.query.next);
   try {
+    if (typeof username !== 'string' || typeof password !== 'string') {
+      return res.status(401).send('Invalid credentials');
+    }
     const user = await User.findOne({ username: username.trim() });
     if (!user) return res.status(401).send('Invalid credentials');
 
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).send('Invalid credentials');
 
-    req.session.userId = user._id;
-    res.redirect(next);
+    req.session.regenerate((sessionError) => {
+      if (sessionError) return res.status(500).send('Login failed');
+      req.session.userId = user._id;
+      req.session.save(() => res.redirect(next));
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send('Login failed');
@@ -304,7 +364,8 @@ app.post('/login', async (req, res) => {
 });
 
 app.get('/logout', (req, res) => {
-  req.session.destroy(() => res.redirect('/landingpage.html'));
+  const next = safeReturnPath(req.query.next, '/account');
+  req.session.destroy(() => res.redirect(next));
 });
 
 // Profile and Places API
@@ -317,7 +378,7 @@ app.get('/api/me', async (req, res) => {
     if (!user) return res.status(404).json({ error: 'User not found' });
 
     const achievements = await syncUserAchievements(user);
-    const points = calculatePoints(achievements);
+    const points = calculatePoints(achievements, user.activityPoints);
 
     res.json({
       _id: String(user._id),
@@ -329,7 +390,7 @@ app.get('/api/me', async (req, res) => {
       bio: user.bio || '',
       memberSince: user.createdAt || '',
       stats: {
-        completed: (user.recentlyViewed || []).length,
+        completed: (user.activityCompletions || []).length,
         saved: (user.savedPlaces || []).length,
         reviews: (user.reviews || []).length,
         points,
@@ -382,14 +443,150 @@ app.get('/api/places', async (req, res) => {
   }
 });
 
-// Serve map page directly.
-app.get('/map', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'map.html'));
+app.get('/api/places/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid place id' });
+  try {
+    const place = await Place.findById(req.params.id).lean();
+    if (!place) return res.status(404).json({ error: 'Place not found' });
+    res.json(place);
+  } catch (err) {
+    console.error('Fetch place error:', err);
+    res.status(500).json({ error: 'Failed to fetch place' });
+  }
 });
 
-app.get('/device-preview', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'device-preview.html'));
+function currentRerollWindow() {
+  const now = new Date();
+  const date = now.toISOString().slice(0, 10);
+  const resetsAt = new Date(`${date}T00:00:00.000Z`);
+  resetsAt.setUTCDate(resetsAt.getUTCDate() + 1);
+  return { date, resetsAt: resetsAt.toISOString() };
+}
+
+function getRerollStatus(counter, date, resetsAt) {
+  const used = counter?.date === date ? Math.max(0, Number(counter.count) || 0) : 0;
+  return { rerollsRemaining: Math.max(0, 3 - used), rerollsResetAt: resetsAt };
+}
+
+app.get('/api/activities/rerolls', async (req, res) => {
+  const { date, resetsAt } = currentRerollWindow();
+  try {
+    if (req.session.userId) {
+      const user = await User.findById(req.session.userId).select('activityRerolls');
+      if (!user) return res.status(404).json({ error: 'User not found' });
+      return res.json(getRerollStatus(user.activityRerolls, date, resetsAt));
+    }
+    return res.json(getRerollStatus(req.session.activityRerolls, date, resetsAt));
+  } catch (err) {
+    console.error('Activity reroll status error:', err);
+    return res.status(500).json({ error: 'Could not load reroll status' });
+  }
 });
+
+app.get('/api/activities/random', async (req, res) => {
+  try {
+    const [activity] = await Place.aggregate([
+      { $match: { name: { $type: 'string', $ne: '' }, location: { $type: 'string', $ne: '' } } },
+      { $sample: { size: 1 } }
+    ]);
+    if (!activity) return res.status(404).json({ error: 'No activities are available yet' });
+
+    const { date, resetsAt } = currentRerollWindow();
+    let counter = req.session.activityRerolls;
+    if (req.session.userId) {
+      if (req.query.reroll === '1') {
+        const user = await User.findOneAndUpdate(
+          {
+            _id: req.session.userId,
+            $or: [
+              { 'activityRerolls.date': { $ne: date } },
+              { 'activityRerolls.count': { $lt: 3 } }
+            ]
+          },
+          [{ $set: { activityRerolls: { date, count: { $cond: [{ $eq: ['$activityRerolls.date', date] }, { $add: [{ $ifNull: ['$activityRerolls.count', 0] }, 1] }, 1] } } } }],
+          { new: true }
+        );
+        if (!user) {
+          const exists = await User.findById(req.session.userId).select('_id');
+          if (!exists) return res.status(404).json({ error: 'User not found' });
+          return res.status(429).json({ error: 'You have used today’s three adventure rerolls.', ...getRerollStatus({ date, count: 3 }, date, resetsAt) });
+        }
+        counter = user.activityRerolls;
+      } else {
+        const user = await User.findById(req.session.userId).select('activityRerolls');
+        if (!user) return res.status(404).json({ error: 'User not found' });
+        counter = user.activityRerolls;
+      }
+    } else {
+      const current = getRerollStatus(req.session.activityRerolls, date, resetsAt);
+      if (req.query.reroll === '1') {
+        if (current.rerollsRemaining <= 0) return res.status(429).json({ error: 'You have used today’s three adventure rerolls.', ...current });
+        const used = 3 - current.rerollsRemaining + 1;
+        req.session.activityRerolls = { date, count: used };
+        counter = req.session.activityRerolls;
+      }
+    }
+    res.json({ ...activity, ...getRerollStatus(counter, date, resetsAt) });
+  } catch (err) {
+    console.error('Random activity error:', err);
+    res.status(500).json({ error: 'Could not find an activity right now' });
+  }
+});
+
+app.post('/api/activity-completions', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+  const { activityId, completionKey } = req.body;
+  if (!mongoose.isValidObjectId(activityId)) return res.status(400).json({ error: 'Valid activityId is required' });
+  if (typeof completionKey !== 'string' || completionKey.length < 12 || completionKey.length > 100) {
+    return res.status(400).json({ error: 'A valid completionKey is required' });
+  }
+
+  try {
+    const activity = await Place.findById(activityId).lean();
+    if (!activity) return res.status(404).json({ error: 'Activity not found' });
+    const completion = {
+      completionKey,
+      activity: activity._id,
+      activityName: activity.name,
+      location: activity.location,
+      completedAt: new Date(),
+      pointsAwarded: ACTIVITY_COMPLETION_POINTS
+    };
+    const user = await User.findOneAndUpdate(
+      { _id: req.session.userId, activityCompletions: { $not: { $elemMatch: { completionKey } } } },
+      { $push: { activityCompletions: completion }, $inc: { activityPoints: ACTIVITY_COMPLETION_POINTS } },
+      { new: true, runValidators: true }
+    );
+    if (!user) {
+      const currentUser = await User.findById(req.session.userId);
+      if (!currentUser) return res.status(404).json({ error: 'User not found' });
+      const previous = currentUser.activityCompletions.find((item) => item.completionKey === completionKey);
+      if (!previous) return res.status(409).json({ error: 'Could not record completion' });
+      const achievements = await syncUserAchievements(currentUser);
+      return res.json({ completion: previous, duplicate: true, points: calculatePoints(achievements, currentUser.activityPoints) });
+    }
+    const achievements = await syncUserAchievements(user);
+    return res.status(201).json({ completion, duplicate: false, points: calculatePoints(achievements, user.activityPoints) });
+  } catch (err) {
+    console.error('Complete activity error:', err);
+    return res.status(500).json({ error: 'Could not record activity completion' });
+  }
+});
+
+app.get('/api/activity-completions', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+  try {
+    const user = await User.findById(req.session.userId).select('activityCompletions activityPoints achievements');
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    const history = [...(user.activityCompletions || [])].sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
+    res.json({ completions: history, points: calculatePoints(buildAchievements(user), user.activityPoints) });
+  } catch (err) {
+    console.error('Completion history error:', err);
+    res.status(500).json({ error: 'Could not load activity history' });
+  }
+});
+
+app.get('/device-preview', (_req, res) => res.redirect('/'));
 
 //Saved Places and Lists API
 
@@ -439,8 +636,7 @@ app.post("/api/saved/toggle", async (req, res) => {
 
 // Fetch saved place documents, optionally filtered by list.
 app.get("/api/saved", async (req, res) => {
-
-  if (!req.session.userId) return res.json([]);
+  if (!req.session.userId) return res.status(401).json({ error: "Not logged in" });
 
   const listId = req.query.list;
 
@@ -461,8 +657,7 @@ app.get("/api/saved", async (req, res) => {
 
 // Fetch saved place IDs only (lightweight for UI state).
 app.get("/api/saved/ids", async (req, res) => {
-
-  if (!req.session.userId) return res.json([]);
+  if (!req.session.userId) return res.status(401).json({ error: "Not logged in" });
 
   const user = await User.findById(req.session.userId);
 
@@ -518,19 +713,25 @@ app.post("/api/places/:id/reviews", async (req, res) => {
     if (!user) return res.status(404).json({ error: "User not found" });
 
     const { rating, comment } = req.body;
-
-    if (!rating || !comment) {
+    const numericRating = Number(rating);
+    const cleanComment = typeof comment === 'string' ? comment.trim() : '';
+    if (!Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5 || cleanComment.length < 2 || cleanComment.length > 2000) {
       return res.status(400).json({ error: "Rating and comment are required" });
     }
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid place id' });
+    const place = await Place.findById(req.params.id);
+    if (!place) return res.status(404).json({ error: 'Place not found' });
 
     const review = new Review({
-      placeId: req.params.id,
-      name: user.fullname,
-      rating,
-      comment
+      placeId: place._id,
+      name: user.fullname || user.username,
+      rating: numericRating,
+      comment: cleanComment
     });
 
     await review.save();
+    user.reviews.push({ activityId: place._id, activityTitle: place.name, rating: numericRating, comment: cleanComment, createdAt: review.createdAt || new Date() });
+    await syncUserAchievements(user);
     res.status(201).json(review);
   } catch (err) {
     console.error(err);
@@ -931,7 +1132,7 @@ app.post("/api/lists", async (req, res) => {
 
 // Group saved places by list title for saved page rendering.
 app.get("/api/saved/grouped", async (req, res) => {
-  if (!req.session.userId) return res.json({});
+  if (!req.session.userId) return res.status(401).json({ error: "Not logged in" });
 
   const user = await User.findById(req.session.userId).populate("savedPlaces.place");
   if (!user) return res.json({});
@@ -998,6 +1199,8 @@ listId: item.listId
 });
 
 });
+
+module.exports = app;
 
 
 

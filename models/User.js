@@ -70,6 +70,21 @@ const UserSchema = new mongoose.Schema(
         }
       }
     ],
+    activityPoints: { type: Number, default: 0, min: 0 },
+    activityRerolls: {
+      date: { type: String, default: '' },
+      count: { type: Number, default: 0, min: 0, max: 3 }
+    },
+    activityCompletions: [
+      {
+        completionKey: { type: String, required: true },
+        activity: { type: mongoose.Schema.Types.ObjectId, ref: "Place", required: true },
+        activityName: { type: String, required: true },
+        location: { type: String, required: true },
+        completedAt: { type: Date, default: Date.now },
+        pointsAwarded: { type: Number, required: true, min: 0 }
+      }
+    ],
 // all friend schemas
     friends: [
       {

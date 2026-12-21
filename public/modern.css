@@ -1,0 +1,112 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
+/* Cohesive ExploreNI styling for retained pages during gradual React migration. */
+body:not(.auth-page){background:#f6f8f5;color:#172b24;font-family:'DM Sans',sans-serif}
+body:not(.auth-page) .tm-top-bar{position:sticky;top:0;z-index:1000;background:#f6f8f5;backdrop-filter:blur(12px)}
+body:not(.auth-page) .results-top-section{background:#e8eee8;color:#172b24;padding:clamp(34px,6vw,74px) 0}
+body:not(.auth-page) .results-top-section h1{color:#174d3a;font-family:'Playfair Display',Georgia,serif;font-size:clamp(38px,6vw,62px);letter-spacing:-.04em}
+body:not(.auth-page) .results-top-section p{color:#66766d}
+body:not(.auth-page) .search-container,body:not(.auth-page) #search-container{max-width:1120px;width:calc(100% - 40px);margin:26px auto;padding:18px;background:#fff;border:1px solid #e1e7e2;border-radius:8px;box-shadow:0 12px 36px #172b240a}
+body:not(.auth-page) input,body:not(.auth-page) textarea,body:not(.auth-page) select{border:1px solid #d8e0da;border-radius:5px;background:#fff}
+body:not(.auth-page) button,body.auth-page button{border-radius:5px}
+body:not(.auth-page) .results-grid{max-width:1200px;margin:30px auto 90px;padding:0 24px;gap:24px}
+body:not(.auth-page) .place-hero{border-radius:8px;overflow:hidden;box-shadow:0 18px 45px #172b241c}
+body:not(.auth-page) .place-hero .hero-content h1{font-family:'Playfair Display',Georgia,serif}
+body:not(.auth-page) .place-info-card,body:not(.auth-page) .place-overview,body:not(.auth-page) .place-reviews,body:not(.auth-page) .saved-list-section,body:not(.auth-page) .profile-card,body:not(.auth-page) .profile-panel{border-radius:8px}
+body.auth-page{background:linear-gradient(145deg,#e8eee8,#f6f8f5 55%,#dce8df);font-family:'DM Sans',sans-serif}
+body.auth-page .auth-card{border:1px solid #e1e7e2;border-radius:8px;box-shadow:0 24px 70px #172b241a}
+body.auth-page .auth-card h1{color:#174d3a;font-family:'Playfair Display',Georgia,serif}
+body.auth-page .auth-form label{color:#53665a;font-size:12px;font-weight:700;margin:14px 0 6px;display:block}
+body.auth-page .auth-form input{width:100%;height:46px;margin:7px 0 0;padding:0 12px;border:1px solid #d8e0da;border-radius:5px;background:#fbfcfb}
+body.auth-page .auth-submit{width:100%;min-height:48px;background:#174d3a;color:#fff}
+body.auth-page .auth-switch a{color:#174d3a;font-weight:700}
+#map-wrapper{position:relative;max-width:1440px;width:calc(100% - 40px);margin:24px auto 70px;overflow:hidden;border-radius:8px;box-shadow:0 18px 45px #172b241c}
+#map{min-height:520px;height:min(68vh,760px);margin:0}
+#sidebar{box-shadow:-18px 0 44px #172b2430}
+body.dark-mode:not(.auth-page){background:#14221b;color:#e7eee9}
+body.dark-mode:not(.auth-page) .results-top-section{background:#1c3025}
+body.dark-mode:not(.auth-page) .results-top-section h1,body.dark-mode.auth-page .auth-card h1{color:#c6ddca}
+body.dark-mode:not(.auth-page) .search-container,body.dark-mode:not(.auth-page) #search-container{background:#20342a}
+body.dark-mode.auth-page{background:linear-gradient(145deg,#14221b,#20342a)}
+@media(max-width:700px){body:not(.auth-page) .results-grid{padding:0 16px}#map-wrapper{width:calc(100% - 20px);margin:12px auto 44px}#map{height:calc(100svh - 210px);min-height:380px}#sidebar{width:min(100%,380px)}#search-container{display:flex;flex-wrap:wrap;gap:8px}#search-container input{width:auto;flex:1;min-width:180px}}
+
+/* Shared masthead for the remaining map and place detail views. */
+body:not(.auth-page) .navbar.tm-top-bar{height:78px;min-height:78px;padding:0 clamp(20px,6vw,96px);gap:26px;justify-content:space-between;background:#f6f8f5!important;box-shadow:0 1px 0 #dfe7e0}
+body:not(.auth-page) .navbar.tm-top-bar .navbar-brand img{width:142px}
+body:not(.auth-page) .navbar.tm-top-bar .navbar-nav{flex:0 1 auto;margin:0;padding:0;gap:28px;border:0;border-radius:0;background:transparent;box-shadow:none}
+body:not(.auth-page) .navbar.tm-top-bar .nav-link{min-height:42px;padding:10px 12px;border-radius:4px;background:transparent;color:#34483b;font-size:12px}
+body:not(.auth-page) .navbar.tm-top-bar .nav-link:hover{background:#e7eee8;color:#174d3a}
+body:not(.auth-page) .navbar.tm-top-bar .nav-link.active{background:#174d3a;color:#fff;box-shadow:none}
+.modern-profile-header{padding:54px clamp(22px,8vw,120px);background:linear-gradient(120deg,#173c2b,#31563c 60%,#64775a);color:#fff}
+.modern-profile-header .back-link{color:#dbe9dc}
+.modern-profile-header .profile-info{max-width:1120px;margin:35px auto 0;display:flex;align-items:end;justify-content:space-between;gap:24px}
+.modern-profile-header .details h1{font:500 clamp(38px,6vw,60px)/1.1 'Playfair Display',Georgia,serif;color:#fff;margin:8px 0 16px}
+.modern-profile-header .profile-line,.modern-profile-header .profile-bio,.modern-profile-header .profile-member{color:#e3ece3;text-align:left}
+.modern-profile-header .profile-actions{display:flex;gap:10px;align-items:center}
+.modern-profile-header .profile-actions .btn{min-height:42px;padding:11px 16px;border-radius:4px}
+.modern-profile-header .profile-actions .edit{background:#f4f5ef;color:#173c2b}
+.modern-profile-header .profile-actions .logout{background:transparent;border:1px solid #c8d8ca;color:#fff}
+.modern-stats{max-width:1120px;margin:24px auto;padding:0 clamp(16px,5vw,30px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.modern-stats .stat-card{min-height:126px;padding:21px;border:1px solid #e0e7e1;border-radius:6px;background:#fff;box-shadow:none}
+.modern-stats .stat-card h2{font:500 34px 'Playfair Display',Georgia,serif;color:#174d3a}
+.modern-stats .stat-card p{color:#68776d}
+.modern-tabs{max-width:1120px;margin:30px auto 0;padding:0 16px;display:flex;gap:8px;overflow-x:auto;justify-content:flex-start;border-bottom:1px solid #dce4dd}
+.modern-tabs button{flex:0 0 auto;min-height:44px;padding:10px 16px;margin:0;border:0;border-radius:4px 4px 0 0;background:transparent;color:#506257}
+.modern-tabs button.active{background:#174d3a;color:#fff}
+body:not(.auth-page) .visited{max-width:1120px;margin:22px auto 70px;padding:20px clamp(16px,5vw,30px);background:#fff;border:1px solid #e1e7e2;border-radius:6px}
+.profile-form label{color:#53665a;font-size:12px;margin:0;display:grid;gap:6px}
+.profile-form input,.profile-form textarea{width:100%;margin:0;padding:12px;height:auto;border:1px solid #d8e0da;border-radius:4px}
+.profile-form button{width:100%;min-height:44px;margin:12px 0 0;background:#174d3a;color:#fff}
+body:not(.auth-page) .place-reviews,body:not(.auth-page) .place-overview,body:not(.auth-page) .place-info-card{max-width:1120px;margin:24px auto;padding:clamp(20px,4vw,38px);background:#fff;border:1px solid #e1e7e2}
+body:not(.auth-page) .place-tabs{max-width:1120px;margin:20px auto;display:flex;gap:8px}
+body:not(.auth-page) .place-tabs button{width:auto;min-width:110px;min-height:42px;margin:0;padding:10px 16px;background:#e7eee8;color:#174d3a}
+body:not(.auth-page) .place-tabs button.active{background:#174d3a;color:white}
+@media(max-width:700px){body:not(.auth-page) .navbar.tm-top-bar{height:66px;min-height:66px;padding:0 16px;justify-content:space-between}body:not(.auth-page) .navbar.tm-top-bar .navbar-brand img{width:126px}body:not(.auth-page) .navbar.tm-top-bar .navbar-nav{margin:0;padding:84px 16px 22px;gap:10px;background:#f6f8f5;border-radius:0 16px 16px 0;box-shadow:18px 0 40px #0d1a2638}.modern-profile-header{padding:36px 22px}.modern-profile-header .profile-info{align-items:start;flex-direction:column;margin-top:24px}.modern-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px}.modern-stats .stat-card{min-height:102px}.modern-tabs{margin-top:20px}.modern-tabs button{width:auto}body:not(.auth-page) .place-reviews{margin:16px}body:not(.auth-page) .place-overview,body:not(.auth-page) .place-info-card{margin:16px}}
+
+/* Expanded community profile uses the React application's visual system. */
+body.profile-page-body{min-width:320px;background:#f6f8f5;color:#172b24;font-family:'DM Sans',sans-serif}
+.profile-site-header{position:sticky;top:0;z-index:1000;min-height:78px;padding:0 clamp(20px,6vw,96px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:rgba(246,248,245,.96);border-bottom:1px solid #dfe7e0;backdrop-filter:blur(12px)}
+.profile-brand img{display:block;width:142px;height:auto}
+.profile-main-nav{display:flex;align-items:center;gap:28px;font-size:12px;font-weight:600;color:#34483b}
+.profile-main-nav>a{padding:11px 12px;border-radius:4px}
+.profile-main-nav>a:hover,.profile-main-nav>a.active{background:#e7eee8;color:#174d3a}
+.profile-main-nav>.profile-signout{padding:11px 18px;border:1px solid #cbd5ce;background:transparent}
+.profile-header.modern-profile-header{padding:48px clamp(22px,8vw,120px);background:linear-gradient(120deg,#173c2b,#31563c 60%,#64775a)}
+.modern-profile-header .profile-info{margin-top:25px}
+.profile-actions .btn{box-shadow:none;text-decoration:none;font-size:12px;font-weight:700}
+.modern-stats .stat-card{border-radius:5px;box-shadow:0 8px 28px #172b2409}
+.modern-tabs{max-width:1120px;margin:30px auto 0;padding:0 16px 10px;gap:8px;flex-wrap:nowrap}
+.modern-tabs button{min-height:42px;padding:10px 15px;border:1px solid transparent;border-radius:4px;background:transparent;color:#506257;white-space:nowrap;font-size:11px;font-weight:700}
+.modern-tabs button:hover{background:#e8eee8;color:#174d3a}
+.modern-tabs button.active{background:#174d3a;color:#fff}
+body:not(.auth-page) .visited.profile-workspace{width:min(1120px,calc(100% - 32px));max-width:none;min-height:300px;margin:22px auto 76px;padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:16px;background:#fff;border:1px solid #e1e7e2;border-radius:6px;box-shadow:0 16px 44px #172b240b}
+.visited.profile-workspace>.card,.visited.profile-workspace .friends-card{min-width:0;margin:0;padding:20px;background:#fbfcfa;border:1px solid #e1e7e2;border-radius:5px;box-shadow:none}
+.visited.profile-workspace .card:hover{transform:none;box-shadow:0 8px 24px #172b2410}
+.visited.profile-workspace .card h3{margin:0 0 8px;color:#203b2c;font:500 21px/1.2 'Playfair Display',Georgia,serif}
+.visited.profile-workspace .card p,.visited.profile-workspace .card small{color:#68776d;font-size:12px;line-height:1.65}
+.visited.profile-workspace .achievement.locked,.visited.profile-workspace .achievement.unlocked{background:#fbfcfa;border-left:3px solid #aab8ad}
+.visited.profile-workspace .achievement.unlocked{border-left-color:#2e7650}
+.visited.profile-workspace .see-more-btn,.visited.profile-workspace .friend-action-btn{min-height:40px;padding:10px 15px;border:0;border-radius:4px;background:#174d3a;color:white;box-shadow:none}
+.visited.profile-workspace .friend-action-btn.ghost{border:1px solid #d5ded6;background:#fff;color:#3b5745}
+.visited.profile-workspace .friends-hub,.visited.profile-workspace .friends-column{min-width:0}
+.visited.profile-workspace .friends-hub{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.visited.profile-workspace .friends-hub.single-column{grid-template-columns:1fr}
+.visited.profile-workspace .friend-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #e1e7e2}
+.visited.profile-workspace .friend-item p{margin:4px 0 0}
+.visited.profile-workspace .friends-search-row,.visited.profile-workspace .chat-form{display:flex;gap:9px;margin-top:14px}
+.visited.profile-workspace .friends-search-row input,.visited.profile-workspace .chat-form input{min-width:0;flex:1;height:44px;padding:0 12px;background:#fff}
+.visited.profile-workspace .chat-hub{grid-template-columns:minmax(190px,.7fr) minmax(0,1.3fr)}
+.visited.profile-workspace .chat-messages{min-height:260px;max-height:440px;overflow:auto;padding:14px;background:#f1f5f1;border:1px solid #e1e7e2;border-radius:4px}
+.visited.profile-workspace .chat-sidebar-list{display:grid;gap:6px}
+.visited.profile-workspace .chat-friend-item{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid transparent;border-radius:4px;background:#fff;text-align:left}
+.visited.profile-workspace .chat-friend-item.active{border-color:#cbd9cd;background:#eaf1eb}
+.visited.profile-workspace .chat-friend-avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#dce9dd;color:#174d3a;font-size:11px;font-weight:700}
+.visited.profile-workspace .settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+.profile-form label{color:#53665a;font-size:11px;font-weight:700}
+.profile-form input,.profile-form textarea{background:#fbfcfb;color:#172b24}
+.profile-form button{min-height:46px;margin-top:18px;padding:12px 18px;border-radius:4px;background:#174d3a}
+.modal{z-index:1200;padding:20px;background:#10251bb8;backdrop-filter:blur(5px)}
+.modal .modal-content.profile-modal-content{width:min(100%,520px);margin:7vh auto;padding:clamp(24px,5vw,38px);border:1px solid #e1e7e2;border-radius:6px;background:#fdfefc;color:#172b24;box-shadow:0 26px 80px #07160d55}
+.profile-modal-content h2{margin:0 0 22px;color:#174d3a;font:500 32px/1.1 'Playfair Display',Georgia,serif}
+.modal .close{top:18px;right:20px;color:#53665a;font-family:'DM Sans',sans-serif;cursor:pointer}
+.profile-modal-content .profile-form{display:grid;gap:13px}
+@media(max-width:760px){.profile-site-header{min-height:66px;padding:0 16px;align-items:center}.profile-brand img{width:126px}.profile-main-nav{max-width:calc(100vw - 150px);gap:4px;overflow-x:auto;white-space:nowrap}.profile-main-nav>a{padding:10px 9px;font-size:10px}.profile-main-nav>.profile-signout{padding:10px}.modern-profile-header .profile-info{align-items:flex-start;flex-direction:column}.modern-stats{margin:18px 16px;padding:0;gap:9px}.modern-stats .stat-card{padding:16px}.modern-tabs{margin:22px 0 0;padding:0 16px 9px;justify-content:flex-start}.modern-tabs button{flex:0 0 auto}.visited.profile-workspace{grid-template-columns:1fr!important;padding:14px!important}.visited.profile-workspace .friends-hub,.visited.profile-workspace .chat-hub{grid-template-columns:1fr}.profile-actions{margin:0}.modal .modal-content.profile-modal-content{margin:5vh auto}.profile-footer{margin-top:35px}}

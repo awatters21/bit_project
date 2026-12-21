@@ -1,23 +1,15 @@
-const CACHE_NAME = "exploreni-mobile-v1";
+const CACHE_NAME = "exploreni-mobile-v3";
 const STATIC_ASSETS = [
   "/",
-  "/homepage.html",
-  "/results.html",
-  "/map.html",
-  "/savedpage.html",
+  "/modern.css",
   "/profilepage.html",
-  "/landingpage.html",
   "/style.css",
   "/js/theme.js",
-  "/js/search.js",
-  "/js/results.js",
-  "/js/map.js",
-  "/js/place.js",
   "/js/profile.js",
-  "/js/savedpage.js",
-  "/js/saveListModal.js",
   "/manifest.json",
-  "/img/ExploreNI_logo.png"
+  "/img/ExploreNI_logo.png",
+  "/img/app-icon-192.png",
+  "/img/app-icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -42,11 +34,17 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   if (new URL(request.url).pathname.startsWith("/api/")) {
-    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    event.respondWith(fetch(request));
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request))
+    fetch(request).then((response) => {
+      if (response.ok && new URL(request.url).origin === self.location.origin) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request))
   );
 });
